@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rohan's Learning Hub</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  :root {
+    --bg: #f5f1e8;
+    --paper: #fffdf7;
+    --paper-2: #f1ebdf;
+    --ink: #1d1c18;
+    --muted: #6c675e;
+    --line: rgba(29, 28, 24, 0.12);
+    --line-strong: rgba(29, 28, 24, 0.22);
+    --teal: #146c63;
+    --teal-soft: rgba(20, 108, 99, 0.12);
+    --amber: #b56e17;
+    --amber-soft: rgba(181, 110, 23, 0.12);
+    --coral: #b44d36;
+    --coral-soft: rgba(180, 77, 54, 0.12);
+    --shadow: 0 18px 40px rgba(38, 30, 17, 0.08);
+    --radius: 18px;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at top left, rgba(20, 108, 99, 0.10), transparent 28%),
+      radial-gradient(circle at top right, rgba(181, 110, 23, 0.10), transparent 26%),
+      linear-gradient(180deg, #fbf7ef 0%, var(--bg) 100%);
+  }
+
+  .shell {
+    width: min(1240px, calc(100% - 32px));
+    margin: 24px auto 40px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .panel {
+    background: rgba(255, 253, 247, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .hero {
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr;
+    gap: 18px;
+  }
+
+  .eyebrow,
+  .section-label,
+  .file-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .eyebrow { color: var(--muted); margin-bottom: 10px; }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    line-height: 0.95;
+    max-width: 10ch;
+    margin-bottom: 12px;
+  }
+
+  .hero-copy p,
+  .hosting-copy,
+  .workspace-sub,
+  .track-desc,
+  .helper,
+  .backup-copy {
+    color: var(--muted);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .stat-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+
+  .stat-box .label,
+  .mini-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-note {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .hero-side {
+    display: grid;
+    gap: 12px;
+  }
+
+  .backup-card,
+  .hosting-card {
+    padding: 20px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .backup-copy,
+  .hosting-copy {
+    margin: 8px 0 14px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sync-form {
+    display: grid;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .sync-input {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .sync-input:focus {
+    outline: none;
+    border-color: var(--teal);
+  }
+
+  .btn,
+  .btn-link {
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    background: transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn:hover,
+  .btn-link:hover {
+    transform: translateY(-1px);
+    background: var(--paper-2);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: #fffdf7;
+    border-color: var(--ink);
+  }
+
+  .status {
+    min-height: 22px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .status.ok { color: var(--teal); }
+  .status.bad { color: var(--coral); }
+
+  .tracks {
+    padding: 24px;
+  }
+
+  .tracks-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .track-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .track-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 14px 28px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  .track-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .track-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .track-title {
+    font-size: 22px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .file-pill {
+    color: var(--muted);
+    background: color-mix(in srgb, var(--accent) 10%, white);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 999px;
+    padding: 5px 9px;
+    white-space: nowrap;
+  }
+
+  .track-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .mini-stat {
+    background: color-mix(in srgb, var(--accent) 10%, white);
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .mini-value {
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .mini-copy {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+
+  .bar {
+    height: 10px;
+    background: rgba(29, 28, 24, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .track-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .workspace {
+    padding: 24px;
+  }
+
+  .workspace-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .workspace-title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .frame-wrap {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+  }
+
+  iframe {
+    width: 100%;
+    height: 1100px;
+    border: 0;
+    background: #fff;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px 7px;
+  }
+
+  @media (max-width: 1040px) {
+    .hero,
+    .tracks-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .shell {
+      width: min(100% - 20px, 1240px);
+      margin: 10px auto 24px;
+    }
+
+    .hero,
+    .tracks,
+    .workspace {
+      padding: 18px;
+    }
+
+    .tracks-head,
+    .workspace-head {
+      align-items: start;
+      flex-direction: column;
+    }
+
+    .track-stats {
+      grid-template-columns: 1fr;
+    }
+
+    iframe {
+      height: 800px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <section class="panel hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Static Learning Dashboard</div>
+        <h1>One home page for all three learning tracks.</h1>
+        <p>Each original HTML page stays intact. Progress is stored in your browser so the whole site can be deployed as plain static files without needing SQLite or a backend server.</p>
+
+        <div class="hero-grid">
+          <div class="stat-box">
+            <div class="label">Overall Progress</div>
+            <div class="stat-value" id="overallPct">0%</div>
+            <div class="stat-note" id="overallNote">0 of 0 units complete</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Total Logged Time</div>
+            <div class="stat-value" id="timeLogged">0h</div>
+            <div class="stat-note" id="timeNote">Roadmap study time tracked here</div>
+          </div>
+          <div class="stat-box">
+            <div class="label">Current Streaks</div>
+            <div class="stat-value" id="streakSummary">0</div>
+            <div class="stat-note" id="streakNote">Across the saved trackers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="backup-card">
+          <div class="section-label">Progress Backup</div>
+          <p class="backup-copy">Use export as a backup. Import restores the backend-synced progress bundle for the current sync key.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" onclick="exportProgress()">Export Progress</button>
+            <button class="btn" type="button" onclick="document.getElementById('backupFile').click()">Import Progress</button>
+          </div>
+          <div class="status" id="backupStatus"></div>
+          <input id="backupFile" type="file" accept="application/json" hidden>
+        </div>
+
+        <div class="hosting-card">
+          <div class="section-label">Sync Key</div>
+          <p class="hosting-copy">Use the same sync key on another device to load the same saved progress from the backend database.</p>
+          <div class="sync-form">
+            <input class="sync-input" id="syncKeyInput" type="text" placeholder="Enter your sync key">
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" onclick="applySyncKey()">Use This Sync Key</button>
+            </div>
+          </div>
+          <div class="status" id="syncStatus"></div>
+          <p class="helper">Run locally with backend: <code>python3 app.py</code></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel tracks">
+      <div class="tracks-head">
+        <div>
+          <div class="section-label">Tracks</div>
+          <p class="helper">Open any page below inside the workspace without changing its content.</p>
+        </div>
+      </div>
+      <div class="tracks-grid" id="tracksGrid"></div>
+    </section>
+
+    <section class="panel workspace">
+      <div class="workspace-head">
+        <div>
+          <div class="section-label">Workspace</div>
+          <div class="workspace-title" id="workspaceTitle">Engineering Roadmap</div>
+          <p class="workspace-sub" id="workspaceSub">Opened inside the home page. You can still pop it out into its own tab any time.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn-link" id="workspaceTabLink" href="learning_roadmap.html" target="_blank" rel="noopener">Open In New Tab</a>
+        </div>
+      </div>
+
+      <div class="frame-wrap">
+        <iframe id="workspaceFrame" src="learning_roadmap.html" title="Learning workspace"></iframe>
+      </div>
+    </section>
+  </div>
+
+<script src="sync-client.js"></script>
+<script>
+const TRACKS = [
+  {
+    id: 'roadmap',
+    file: 'learning_roadmap.html',
+    title: 'Engineering Roadmap',
+    desc: 'Full-stack roadmap with tasks, notes, sessions, and time tracking.',
+    accent: '#146c63',
+    read: readRoadmapProgress
+  },
+  {
+    id: 'algo',
+    file: 'leetcode-90day.html',
+    title: '90-Day Algorithm Mastery',
+    desc: 'LeetCode problem flow with day-by-day completion and streak tracking.',
+    accent: '#b56e17',
+    read: readAlgoProgress
+  },
+  {
+    id: 'ml',
+    file: 'ml_learning_platform.html',
+    title: 'ML From Scratch',
+    desc: 'Lesson-based ML track with persistent completion and streak tracking.',
+    accent: '#b44d36',
+    read: readMlProgress
+  }
+];
+
+const TRACK_BY_ID = Object.fromEntries(TRACKS.map(track => [track.id, track]));
+let activeTrackId = 'roadmap';
+let cachedBundle = ProgressSync.readLocalBundle();
+
+function clampCount(value, total) {
+  return Math.max(0, Math.min(total, Number.isFinite(value) ? value : 0));
+}
+
+function readAlgoProgress(bundle = cachedBundle) {
+  const data = bundle.algo || { done: [], streak: 0 };
+  const done = clampCount(Array.isArray(data.done) ? data.done.length : 0, 90);
+  const streak = Number.isFinite(data.streak) ? data.streak : 0;
+  return {
+    done,
+    total: 90,
+    pct: Math.round((done / 90) * 100),
+    metricA: `${done}/90`,
+    metricALabel: 'Problems',
+    metricB: `${streak}`,
+    metricBLabel: 'Day streak',
+    metricC: `${90 - done}`,
+    metricCLabel: 'Remaining'
+  };
+}
+
+function readMlProgress(bundle = cachedBundle) {
+  const data = bundle.ml || {
+    completed: ['matmul'],
+    streak: 1
+  };
+  const rawCompleted = Array.isArray(data.completed) ? data.completed : ['matmul'];
+  const done = clampCount(new Set(rawCompleted).size, 21);
+  const streak = Number.isFinite(data.streak) ? data.streak : 1;
+  return {
+    done,
+    total: 21,
+    pct: Math.round((done / 21) * 100),
+    metricA: `${done}/21`,
+    metricALabel: 'Lessons',
+    metricB: `${streak}`,
+    metricBLabel: 'Day streak',
+    metricC: `${21 - done}`,
+    metricCLabel: 'Remaining'
+  };
+}
+
+function readRoadmapProgress(bundle = cachedBundle) {
+  const roadmap = bundle.roadmap || {};
+  const state = roadmap.state || {};
+  const done = clampCount(
+    Object.keys(state).filter(key => key.startsWith('phase-') && state[key] === true).length,
+    153
+  );
+  const sessions = parseInt(roadmap.totalSessions || 0, 10) || 0;
+  const hours = Math.floor((parseInt(roadmap.totalSeconds || 0, 10) || 0) / 3600);
+  return {
+    done,
+    total: 153,
+    pct: Math.round((done / 153) * 100),
+    metricA: `${done}/153`,
+    metricALabel: 'Tasks',
+    metricB: `${sessions}`,
+    metricBLabel: 'Sessions',
+    metricC: `${hours}h`,
+    metricCLabel: 'Tracked'
+  };
+}
+
+function renderDashboard() {
+  const stats = TRACKS.map(track => ({ ...track, progress: track.read() }));
+  const totalDone = stats.reduce((sum, track) => sum + track.progress.done, 0);
+  const totalUnits = stats.reduce((sum, track) => sum + track.progress.total, 0);
+  const totalPct = totalUnits ? Math.round((totalDone / totalUnits) * 100) : 0;
+  const totalHours = stats.find(track => track.id === 'roadmap').progress.metricC;
+  const streaks = [
+    stats.find(track => track.id === 'algo').progress.metricB,
+    stats.find(track => track.id === 'ml').progress.metricB
+  ].join(' / ');
+
+  document.getElementById('overallPct').textContent = totalPct + '%';
+  document.getElementById('overallNote').textContent = `${totalDone} of ${totalUnits} learning units complete`;
+  document.getElementById('timeLogged').textContent = totalHours;
+  document.getElementById('streakSummary').textContent = streaks;
+  document.getElementById('streakNote').textContent = `Algorithms / ML streaks · sync key: ${ProgressSync.getSyncKey()}`;
+
+  document.getElementById('tracksGrid').innerHTML = stats.map(track => `
+    <article class="track-card ${track.id === activeTrackId ? 'active' : ''}" style="--accent:${track.accent}">
+      <div class="track-top">
+        <div>
+          <div class="track-title">${track.title}</div>
+          <p class="track-desc">${track.desc}</p>
+        </div>
+        <div class="file-pill">${track.file}</div>
+      </div>
+
+      <div class="track-stats">
+        <div class="mini-stat">
+          <div class="mini-label">${track.progress.metricALabel}</div>
+          <div class="mini-value">${track.progress.metricA}</div>
+          <div class="mini-copy">${track.progress.pct}% complete</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">${track.progress.metricBLabel}</div>
+          <div class="mini-value">${track.progress.metricB}</div>
+          <div class="mini-copy">${ProgressSync.supportsBackend() ? 'Synced through backend' : 'Saved on this browser'}</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">${track.progress.metricCLabel}</div>
+          <div class="mini-value">${track.progress.metricC}</div>
+          <div class="mini-copy">Current tracker stat</div>
+        </div>
+      </div>
+
+      <div class="bar"><span style="width:${track.progress.pct}%"></span></div>
+
+      <div class="track-meta">
+        <span>${track.progress.done} complete of ${track.progress.total}</span>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" onclick="openTrack('${track.id}')">Open Here</button>
+          <a class="btn-link" href="${ProgressSync.buildSyncedUrl(track.file)}" target="_blank" rel="noopener">New Tab</a>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function openTrack(trackId) {
+  const track = TRACK_BY_ID[trackId];
+  if (!track) return;
+
+  activeTrackId = trackId;
+  const syncedUrl = ProgressSync.buildSyncedUrl(track.file);
+  document.getElementById('workspaceFrame').src = syncedUrl;
+  document.getElementById('workspaceTitle').textContent = track.title;
+  document.getElementById('workspaceSub').textContent = track.desc;
+  document.getElementById('workspaceTabLink').href = syncedUrl;
+  window.location.hash = trackId;
+  renderDashboard();
+}
+
+function setStatus(message, type = '') {
+  const status = document.getElementById('backupStatus');
+  status.textContent = message;
+  status.className = 'status' + (type ? ' ' + type : '');
+}
+
+function setSyncStatus(message, type = '') {
+  const status = document.getElementById('syncStatus');
+  status.textContent = message;
+  status.className = 'status' + (type ? ' ' + type : '');
+}
+
+function getLegacyBundle(data) {
+  return {
+    roadmap: {
+      state: data.roadmap_v3 ? JSON.parse(data.roadmap_v3) : {},
+      sessionsToday: parseInt(data.roadmap_sessions_today || '0', 10) || 0,
+      totalSessions: parseInt(data.roadmap_total_sessions || '0', 10) || 0,
+      totalSeconds: parseInt(data.roadmap_total_seconds || '0', 10) || 0,
+      openPhases: data.roadmap_open_phases ? JSON.parse(data.roadmap_open_phases) : { 'phase-1': true }
+    },
+    algo: data.algoDojo90_v2 ? JSON.parse(data.algoDojo90_v2) : { done: [], streak: 0, lastDate: '' },
+    ml: data.mlLearningProgress_v1 ? JSON.parse(data.mlLearningProgress_v1) : {
+      completed: ['matmul'],
+      streak: 1,
+      lastCompletedDate: '',
+      lastLesson: 'matmul'
+    }
+  };
+}
+
+async function exportProgress() {
+  const payload = {
+    version: 2,
+    syncKey: ProgressSync.getSyncKey(),
+    exportedAt: new Date().toISOString(),
+    tracks: cachedBundle
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `learning-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  setStatus('Progress exported successfully.', 'ok');
+}
+
+async function importProgressFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const payload = JSON.parse(reader.result);
+      let tracks = null;
+      if (payload && payload.tracks && typeof payload.tracks === 'object') {
+        tracks = payload.tracks;
+      } else if (payload && payload.data && typeof payload.data === 'object') {
+        tracks = getLegacyBundle(payload.data);
+      }
+
+      if (!tracks) {
+        throw new Error('Invalid backup format');
+      }
+
+      await ProgressSync.saveBundle(tracks);
+      cachedBundle = await ProgressSync.loadBundle();
+      renderDashboard();
+      openTrack(activeTrackId);
+      setStatus('Progress imported successfully.', 'ok');
+    } catch (error) {
+      setStatus('Import failed. Please choose a valid progress backup JSON file.', 'bad');
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+async function refreshDashboard() {
+  try {
+    cachedBundle = await ProgressSync.loadBundle();
+    renderDashboard();
+  } catch (error) {
+    cachedBundle = ProgressSync.readLocalBundle();
+    renderDashboard();
+  }
+}
+
+async function applySyncKey() {
+  const syncKey = ProgressSync.setSyncKey(document.getElementById('syncKeyInput').value);
+  document.getElementById('syncKeyInput').value = syncKey;
+  setSyncStatus(`Loading progress for sync key "${syncKey}"...`);
+  await refreshDashboard();
+  openTrack(activeTrackId);
+  setSyncStatus(`Using sync key "${syncKey}". Use the same key on your other device.`, 'ok');
+}
+
+function initFromHash() {
+  const hash = window.location.hash.replace('#', '');
+  if (TRACK_BY_ID[hash]) {
+    activeTrackId = hash;
+  }
+  openTrack(activeTrackId);
+}
+
+document.getElementById('backupFile').addEventListener('change', importProgressFile);
+document.getElementById('syncKeyInput').value = ProgressSync.getSyncKey();
+window.addEventListener('storage', () => {
+  cachedBundle = ProgressSync.readLocalBundle();
+  renderDashboard();
+});
+window.addEventListener('hashchange', initFromHash);
+
+renderDashboard();
+refreshDashboard();
+initFromHash();
+setInterval(() => {
+  refreshDashboard().catch(() => {});
+}, 5000);
+</script>
+</body>
+</html>

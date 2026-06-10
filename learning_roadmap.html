@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rohan's Engineering Roadmap</title>
+<style>
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-400: #1D9E75; --teal-600: #0F6E56; --teal-800: #085041;
+    --purple-50: #EEEDFE; --purple-100: #CECBF6; --purple-400: #7F77DD; --purple-600: #534AB7; --purple-800: #3C3489;
+    --coral-50: #FAECE7; --coral-100: #F5C4B3; --coral-400: #D85A30; --coral-600: #993C1D; --coral-800: #712B13;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780; --gray-600: #5F5E5A; --gray-800: #444441;
+    --amber-50: #FAEEDA; --amber-100: #FAC775; --amber-400: #BA7517; --amber-600: #854F0B; --amber-800: #633806;
+    --green-50: #EAF3DE; --green-400: #639922; --green-600: #3B6D11; --green-800: #27500A;
+    --red-50: #FCEBEB; --red-400: #E24B4A; --red-600: #A32D2D;
+    --bg: #ffffff; --bg2: #f7f6f2; --bg3: #f0efe9;
+    --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --radius: 8px; --radius-lg: 12px;
+    --font: -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'SF Mono', 'Fira Code', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg2: #242422; --bg3: #2c2c2a;
+      --text: #e8e6de; --text2: #a8a69e; --text3: #6e6d69;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+      --teal-50: #085041; --teal-100: #0F6E56; --teal-800: #9FE1CB;
+      --purple-50: #3C3489; --purple-100: #534AB7; --purple-800: #CECBF6;
+      --coral-50: #712B13; --coral-100: #993C1D; --coral-800: #F5C4B3;
+      --gray-50: #2c2c2a; --gray-100: #3c3c3a; --gray-800: #D3D1C7;
+      --amber-50: #412402; --amber-100: #633806; --amber-800: #FAC775;
+      --green-50: #173404; --green-800: #C0DD97;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg2); color: var(--text); min-height: 100vh; }
+
+  .app { max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 { font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .header p { font-size: 14px; color: var(--text2); }
+
+  .progress-bar-wrap { background: var(--bg3); border-radius: 99px; height: 6px; margin: 16px 0 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--teal-400); border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-size: 12px; color: var(--text3); text-align: right; }
+
+  .timer-bar { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 16px; margin-bottom: 24px; }
+  .timer-display { font-size: 20px; font-weight: 500; font-family: var(--mono); color: var(--text); min-width: 64px; }
+  .timer-label { font-size: 13px; color: var(--text2); flex: 1; }
+  .timer-btn { font-size: 13px; padding: 6px 14px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); cursor: pointer; transition: background 0.15s; }
+  .timer-btn:hover { background: var(--bg3); }
+  .timer-btn.active { background: var(--teal-50); border-color: var(--teal-400); color: var(--teal-800); }
+  .session-count { font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+  .phase-block { margin-bottom: 20px; border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--bg); }
+  .phase-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; transition: background 0.12s; }
+  .phase-header:hover { background: var(--bg2); }
+  .phase-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .phase-title { font-size: 15px; font-weight: 500; flex: 1; }
+  .phase-subtitle { font-size: 12px; color: var(--text2); }
+  .phase-meta { font-size: 12px; color: var(--text3); white-space: nowrap; }
+  .phase-chevron { font-size: 16px; color: var(--text3); transition: transform 0.2s; }
+  .phase-chevron.open { transform: rotate(180deg); }
+
+  .phase-body { border-top: 0.5px solid var(--border); }
+
+  .week-block { border-bottom: 0.5px solid var(--border); }
+  .week-block:last-child { border-bottom: none; }
+  .week-header { padding: 10px 16px 6px; }
+  .week-title { font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .task-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 16px 8px 20px; cursor: pointer; transition: background 0.1s; border-radius: 4px; }
+  .task-row:hover { background: var(--bg2); }
+  .task-check { width: 16px; height: 16px; border: 1.5px solid var(--border2); border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .task-check.done { background: var(--teal-400); border-color: var(--teal-400); }
+  .task-check.done::after { content: ''; width: 8px; height: 5px; border-left: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(-45deg) translateY(-1px); display: block; }
+  .task-text { font-size: 14px; line-height: 1.5; color: var(--text); }
+  .task-text.done { color: var(--text3); text-decoration: line-through; }
+  .task-tag { font-size: 11px; padding: 2px 7px; border-radius: 99px; margin-left: 6px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+  .tag-build { background: var(--teal-50); color: var(--teal-600); }
+  .tag-concept { background: var(--purple-50); color: var(--purple-600); }
+  .tag-exercise { background: var(--amber-50); color: var(--amber-600); }
+  .tag-test { background: var(--coral-50); color: var(--coral-600); }
+  .tag-design { background: var(--green-50); color: var(--green-600); }
+
+  .concept-box { margin: 8px 16px 12px; padding: 12px 14px; background: var(--bg2); border-radius: var(--radius); border-left: 3px solid var(--border2); }
+  .concept-box p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .concept-box code { font-family: var(--mono); font-size: 12px; background: var(--bg3); padding: 1px 5px; border-radius: 3px; color: var(--text); }
+
+  .note-area { margin: 0 16px 12px; }
+  .note-area textarea { width: 100%; font-family: var(--font); font-size: 13px; color: var(--text); background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 8px 10px; resize: vertical; min-height: 60px; line-height: 1.5; }
+  .note-area textarea::placeholder { color: var(--text3); }
+  .note-area textarea:focus { outline: none; border-color: var(--teal-400); }
+  .note-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+
+  .section-divider { padding: 10px 16px 6px; }
+  .section-divider span { font-size: 12px; color: var(--text3); font-weight: 500; }
+
+  .phase-progress { height: 3px; background: var(--bg3); }
+  .phase-progress-fill { height: 100%; transition: width 0.3s; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 24px; }
+  .stat-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .stat-value { font-size: 20px; font-weight: 500; color: var(--text); }
+  .stat-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .phase-1 .phase-badge { background: var(--teal-50); color: var(--teal-800); }
+  .phase-1 .phase-progress-fill { background: var(--teal-400); }
+  .phase-2 .phase-badge { background: var(--purple-50); color: var(--purple-800); }
+  .phase-2 .phase-progress-fill { background: var(--purple-400); }
+  .phase-3 .phase-badge { background: var(--coral-50); color: var(--coral-800); }
+  .phase-3 .phase-progress-fill { background: var(--coral-400); }
+  .phase-4 .phase-badge { background: var(--gray-50); color: var(--gray-800); }
+  .phase-4 .phase-progress-fill { background: var(--gray-400); }
+  .phase-bonus .phase-badge { background: var(--amber-50); color: var(--amber-800); }
+  .phase-bonus .phase-progress-fill { background: var(--amber-400); }
+
+  .gate-warning { margin: 12px 16px; padding: 10px 12px; background: var(--amber-50); border-radius: var(--radius); border-left: 3px solid var(--amber-400); }
+  .gate-warning p { font-size: 13px; color: var(--amber-800); line-height: 1.5; }
+
+  .completion-test { margin: 12px 16px; padding: 12px 14px; background: var(--coral-50); border-radius: var(--radius); border-left: 3px solid var(--coral-400); }
+  .completion-test h4 { font-size: 13px; font-weight: 500; color: var(--coral-800); margin-bottom: 8px; }
+  .completion-test ul { padding-left: 16px; }
+  .completion-test li { font-size: 13px; color: var(--coral-600); line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Rohan's full-stack engineering roadmap</h1>
+    <p>E-commerce web app · Python → React → microservices · 2 hrs/day</p>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="global-bar" style="width:0%"></div></div>
+    <div class="progress-label" id="global-label">0 of 0 tasks complete</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Tasks done</div><div class="stat-value" id="s-done">0</div><div class="stat-sub">of <span id="s-total">0</span> total</div></div>
+    <div class="stat-card"><div class="stat-label">Sessions logged</div><div class="stat-value" id="s-sessions">0</div><div class="stat-sub">2hr blocks</div></div>
+    <div class="stat-card"><div class="stat-label">Time logged</div><div class="stat-value" id="s-hours">0h</div><div class="stat-sub">total tracked</div></div>
+    <div class="stat-card"><div class="stat-label">Current phase</div><div class="stat-value" id="s-phase">1</div><div class="stat-sub">of 5 phases</div></div>
+  </div>
+
+  <div class="timer-bar">
+    <div>
+      <div class="timer-display" id="timer-display">2:00:00</div>
+      <div class="timer-label">2-hour study session</div>
+    </div>
+    <button class="timer-btn" id="timer-btn" onclick="toggleTimer()">Start session</button>
+    <button class="timer-btn" onclick="resetTimer()">Reset</button>
+    <div class="session-count" id="session-count">0 sessions today</div>
+  </div>
+
+  <div id="phases-container"></div>
+</div>
+
+<script src="sync-client.js"></script>
+<script>
+const PHASES = [
+  {
+    id: 'phase-1', cls: 'phase-1', label: 'Phase 1', open: true,
+    title: 'HTTP, HTML & how the web actually works',
+    subtitle: '~3–4 weeks · no framework yet · Python stdlib only',
+    weeks: [
+      {
+        title: 'Week 1 — the HTTP mental model',
+        concept: 'HTTP is plain text over TCP. A request is a formatted string your browser sends. A response is a formatted string the server sends back. Flask is just code that reads that string. See the raw text first.',
+        tasks: [
+          { text: 'Write a raw TCP server in Python using socket module — send a response by hand', tag: 'build' },
+          { text: 'Read the raw HTTP request it prints — understand every line and header', tag: 'concept' },
+          { text: 'Understand \\r\\n separators and why the blank line before the body exists', tag: 'concept' },
+          { text: 'Understand what Content-Type header tells the browser', tag: 'concept' },
+          { text: 'Open DevTools Network tab — inspect every request on any site you visit today', tag: 'exercise' },
+        ]
+      },
+      {
+        title: 'Week 1–2 — the five HTTP concepts',
+        concept: 'GET is read-only, no side effects, safe to cache. POST creates/submits, has side effects. Status codes are semantic contracts — 200 is not always correct. Cookies are set by the server, sent automatically by the browser on every request.',
+        tasks: [
+          { text: 'Understand GET vs POST — why idempotency matters for caching and retry logic', tag: 'concept' },
+          { text: 'Understand all status code families: 2xx, 3xx, 4xx, 5xx — with real ecommerce examples', tag: 'concept' },
+          { text: 'Understand request headers vs response headers — especially Content-Type, Authorization, Set-Cookie', tag: 'concept' },
+          { text: 'Understand cookies: Set-Cookie header, HttpOnly flag, Secure flag, expiry', tag: 'concept' },
+          { text: 'Understand sessions: why HTTP is stateless and how session_id in a cookie fakes statefulness', tag: 'concept' },
+          { text: 'Open DevTools Application tab — inspect cookies on a site you\'re logged into', tag: 'exercise' },
+        ]
+      },
+      {
+        title: 'Week 2 — HTML forms',
+        concept: 'Before any JS framework, the web ran on HTML forms. A form POST encodes data as key=value&key=value in the request body. This is the foundation of every login flow ever built.',
+        tasks: [
+          { text: 'Build a login form with method="POST" action="/login" — no JavaScript', tag: 'build' },
+          { text: 'Observe the POST body in DevTools — understand URL encoding', tag: 'exercise' },
+          { text: 'Reason through: what happens if you use GET instead of POST for a login form?', tag: 'concept' },
+          { text: 'Understand 302 redirect — why server redirects after login and browser follows automatically', tag: 'concept' },
+          { text: 'Understand what action="/login" tells the browser vs action="https://other.com/login"', tag: 'concept' },
+        ]
+      },
+      {
+        title: 'Week 3 — Build session auth from scratch',
+        concept: 'This is the most important Phase 1 exercise. Use only Python\'s http.server, uuid, hashlib, and a dict. No Flask. When you implement Set-Cookie by hand you will understand HttpOnly. When you implement session lookup you will understand what Flask\'s session[] is doing.',
+        tasks: [
+          { text: 'Implement _get_cookie() — parse the Cookie header manually', tag: 'build' },
+          { text: 'Implement _respond() — send status line, headers, body by hand', tag: 'build' },
+          { text: 'Implement _redirect() — send 302 with Location header', tag: 'build' },
+          { text: 'Implement /login POST — hash password with sha256, create UUID session, set cookie', tag: 'build' },
+          { text: 'Implement /dashboard GET — check cookie, look up session, show user or redirect', tag: 'build' },
+          { text: 'Implement /logout — destroy session on server, clear cookie, redirect to /login', tag: 'build' },
+          { text: 'Verify in DevTools: session cookie is set after login, gone after logout', tag: 'exercise' },
+        ]
+      },
+      {
+        title: 'Week 3–4 — DevTools as second brain + security basics',
+        concept: 'DevTools open before you write code, not after something breaks. CSRF: a form on attacker.com can POST to your server because the browser sends cookies automatically. CSRF token is a secret only your own form knows.',
+        tasks: [
+          { text: 'Fluently read Network tab: method, status, headers, payload, cookies in/out', tag: 'exercise' },
+          { text: 'Understand CSRF: how attacker.com can POST to your server without you knowing', tag: 'concept' },
+          { text: 'Understand CSRF token defence: server-generated secret embedded in the form', tag: 'concept' },
+          { text: 'Understand why MD5 password hashing is lethal — what rainbow tables are', tag: 'concept' },
+          { text: 'Understand SQL injection — how unparameterized queries get exploited', tag: 'concept' },
+          { text: 'Understand HTTPS: what TLS actually prevents on the network', tag: 'concept' },
+        ]
+      },
+      {
+        title: 'Phase 1 completion test — do not move on until you can answer all of these',
+        tasks: [
+          { text: 'Can a GET request have a body? Why does the answer matter?', tag: 'test' },
+          { text: 'If I delete my cookies why am I logged out? Where is the session stored?', tag: 'test' },
+          { text: 'What status code on login success? Wrong password? Missing fields? Server crash?', tag: 'test' },
+          { text: 'What is HttpOnly and what attack does it prevent?', tag: 'test' },
+          { text: 'What does Content-Type: application/x-www-form-urlencoded mean?', tag: 'test' },
+          { text: 'Session vs JWT — sessions store state on server, JWTs in the token. What does that mean for scale?', tag: 'test' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'phase-2', cls: 'phase-2', label: 'Phase 2', open: false,
+    title: 'Python backend + Supabase + auth from scratch',
+    subtitle: '~6–8 weeks · Flask or FastAPI · PostgreSQL via Supabase',
+    gate: 'Do not start Phase 2 until every Phase 1 completion test can be answered cold, without notes.',
+    weeks: [
+      {
+        title: 'Week 5–6 — Flask fundamentals',
+        concept: 'Flask is a thin wrapper around the HTTP concepts you already know. app.route() registers a path. request.form[] reads the POST body. session[] reads/writes the session cookie. You built all of this by hand in Phase 1.',
+        tasks: [
+          { text: 'Install Flask — rebuild your auth server from Phase 1 using Flask in one session', tag: 'build' },
+          { text: 'Understand how app.route() maps to HTTP paths and methods', tag: 'concept' },
+          { text: 'Understand Flask\'s request object: request.form, request.json, request.cookies', tag: 'concept' },
+          { text: 'Understand Jinja2 templates — server-side rendering, template inheritance', tag: 'concept' },
+          { text: 'Understand Flask\'s session — it\'s a signed cookie, not server-side by default', tag: 'concept' },
+          { text: 'Use Flask-Login or implement your own @login_required decorator', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 6–7 — ER diagram and database design',
+        concept: 'Design before you code. OrderItem stores the price at time of purchase — not a FK to Product price — because prices change. This is a business rule encoded in schema. Every design decision has a reason.',
+        tasks: [
+          { text: 'Design the ER diagram: User, Product, Category, Cart, CartItem, Order, OrderItem, Payment, Address', tag: 'design' },
+          { text: 'Justify: why does OrderItem store price_at_purchase instead of referencing Product.price?', tag: 'concept' },
+          { text: 'Understand primary keys, foreign keys, and referential integrity', tag: 'concept' },
+          { text: 'Understand one-to-many vs many-to-many — CartItem is a junction table', tag: 'concept' },
+          { text: 'Understand database transactions — what ACID means and why it matters for orders', tag: 'concept' },
+          { text: 'Create tables in Supabase — connect from Python using psycopg2 or supabase-py', tag: 'build' },
+          { text: 'Understand indexes — why querying orders by user_id without an index is slow', tag: 'concept' },
+        ]
+      },
+      {
+        title: 'Week 7–8 — Auth with real database + bcrypt',
+        concept: 'hashlib.sha256 is not enough for passwords. bcrypt adds a per-password salt and is computationally slow by design — this is what defeats brute force. Implement both and understand the difference.',
+        tasks: [
+          { text: 'Understand bcrypt: salting, cost factor, why computational slowness is the defence', tag: 'concept' },
+          { text: 'Implement registration: bcrypt hash, store in Supabase, return 201', tag: 'build' },
+          { text: 'Implement login: compare hash, create server-side session in DB, return session cookie', tag: 'build' },
+          { text: 'Implement logout: DELETE session from DB, clear cookie with empty value + past expiry', tag: 'build' },
+          { text: 'Implement password reset flow: token emailed, single-use, expiry', tag: 'build' },
+          { text: 'Understand the difference between server-side sessions and JWTs — implement JWT auth as well', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 9–10 — REST APIs + CRUD',
+        concept: 'REST is a set of conventions, not a protocol. Nouns in URLs, verbs via HTTP method. GET /products returns a list. POST /products creates one. PUT /products/42 replaces. PATCH /products/42 updates a field. DELETE /products/42 removes.',
+        tasks: [
+          { text: 'Build: GET /products — list with pagination, filtering by category', tag: 'build' },
+          { text: 'Build: GET /products/<id> — single product, 404 if not found', tag: 'build' },
+          { text: 'Build: POST /products — create with validation, return 201 + Location header', tag: 'build' },
+          { text: 'Build: PATCH /products/<id> — partial update, 404 if missing', tag: 'build' },
+          { text: 'Build: DELETE /products/<id> — soft delete (set deleted_at), not hard delete', tag: 'build' },
+          { text: 'Understand error handling: always return JSON errors with status codes, never HTML errors in an API', tag: 'concept' },
+          { text: 'Understand the N+1 query problem — what it is, how to detect it, how JOINs fix it', tag: 'concept' },
+        ]
+      },
+      {
+        title: 'Week 10–12 — SOLID principles applied to your own code',
+        concept: 'SOLID in a real codebase: S = one class/function does one thing. O = add features without editing existing classes. L = subclasses work wherever the parent works. I = don\'t force classes to implement methods they don\'t need. D = depend on abstractions not concretions.',
+        tasks: [
+          { text: 'Identify violations of Single Responsibility in your Phase 1 raw server code', tag: 'exercise' },
+          { text: 'Refactor: extract a UserRepository class — all DB queries for users live here', tag: 'build' },
+          { text: 'Refactor: extract an AuthService class — business logic for login/logout lives here', tag: 'build' },
+          { text: 'Understand Dependency Injection — why passing dependencies in beats importing them', tag: 'concept' },
+          { text: 'Implement repository pattern: interface → PostgresUserRepository → easy to swap/mock', tag: 'build' },
+          { text: 'Write your first unit tests using pytest — test AuthService without a real DB', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Phase 2 completion test',
+        tasks: [
+          { text: 'Explain what bcrypt\'s cost factor does and what happens if you set it to 1', tag: 'test' },
+          { text: 'Why does OrderItem need its own price column instead of using Product.price?', tag: 'test' },
+          { text: 'What is the N+1 problem? Write a query that fixes it for orders with items', tag: 'test' },
+          { text: 'What is the difference between 401 Unauthorized and 403 Forbidden?', tag: 'test' },
+          { text: 'What does ACID stand for and why do you need a transaction when placing an order?', tag: 'test' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'phase-3', cls: 'phase-3', label: 'Phase 3', open: false,
+    title: 'Payments, orders & full production launch',
+    subtitle: '~8–10 weeks · Stripe · deployed to real users',
+    gate: 'Phase 3 only after Phase 2 ships working auth + product API. No payments without a working auth layer.',
+    weeks: [
+      {
+        title: 'Week 13–14 — Stripe integration',
+        concept: 'Stripe has three layers: Payment Intent (server creates it), Checkout (browser redirects to Stripe), Webhook (Stripe calls your server to confirm payment). Never trust the browser to confirm payment — always use webhooks. Idempotency keys prevent double charges on network retry.',
+        tasks: [
+          { text: 'Understand Stripe Payment Intent lifecycle: created → processing → succeeded/failed', tag: 'concept' },
+          { text: 'Implement Stripe Checkout: server creates session, browser redirects, Stripe collects card', tag: 'build' },
+          { text: 'Implement webhook handler: verify Stripe signature, process payment.intent.succeeded', tag: 'build' },
+          { text: 'Understand idempotency keys: what happens if Stripe calls your webhook twice?', tag: 'concept' },
+          { text: 'Handle payment failure: update order status, notify user, do not fulfil order', tag: 'build' },
+          { text: 'Handle refunds via Stripe API — update Order status to refunded', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 14–16 — Order state machine',
+        concept: 'An order is a state machine: pending → paid → processing → shipped → delivered. Cancelled and refunded are terminal states reachable from some states only. Encode this logic explicitly — never let an order go backwards or skip states.',
+        tasks: [
+          { text: 'Design the order state machine: all states, valid transitions, terminal states', tag: 'design' },
+          { text: 'Implement state machine in Python: raise exception on invalid transition', tag: 'build' },
+          { text: 'Implement order creation: deduct stock atomically in a transaction — no race conditions', tag: 'build' },
+          { text: 'Understand race conditions: two users buying the last item simultaneously', tag: 'concept' },
+          { text: 'Understand optimistic vs pessimistic locking — SELECT FOR UPDATE in Postgres', tag: 'concept' },
+          { text: 'Implement email notifications on state change — use a simple email service', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 16–18 — Security hardening',
+        concept: 'Security is not a feature you add at the end. CSRF tokens, parameterized queries, input validation, and HTTPS are baseline — not optional. A deployed app with users is a target.',
+        tasks: [
+          { text: 'Add CSRF tokens to all state-changing forms — understand why GET is exempt', tag: 'build' },
+          { text: 'Verify: all DB queries use parameterized statements — no string interpolation in SQL', tag: 'exercise' },
+          { text: 'Add input validation on all endpoints: type check, length limits, enum validation', tag: 'build' },
+          { text: 'Add rate limiting to /login and /register — prevent brute force', tag: 'build' },
+          { text: 'Configure HTTPS — understand what TLS prevents (MITM) and what it doesn\'t (app bugs)', tag: 'build' },
+          { text: 'Add security headers: X-Content-Type-Options, X-Frame-Options, CSP', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 18–20 — Design patterns in practice',
+        concept: 'Design patterns are solutions to recurring problems. Repository hides DB details. Service Layer holds business rules. Factory creates objects without exposing construction. Observer notifies on events. Use them when the pattern fits — not by default.',
+        tasks: [
+          { text: 'Implement Service Layer: OrderService.place_order() owns the full order creation logic', tag: 'build' },
+          { text: 'Implement Observer pattern: OrderPlaced event triggers email, inventory update, analytics', tag: 'build' },
+          { text: 'Understand Factory pattern — implement ProductFactory for different product types', tag: 'concept' },
+          { text: 'Implement caching: cache product listings in Redis or a dict — understand cache invalidation', tag: 'build' },
+          { text: 'Understand the N+1 problem in the order listing page — fix with a JOIN', tag: 'exercise' },
+        ]
+      },
+      {
+        title: 'Week 20–22 — CI/CD and deployment',
+        concept: 'CI/CD means: every push runs tests, if tests pass the code deploys automatically. You should never manually SSH into a server and copy files. A broken migration is the most common production incident — always have a rollback plan.',
+        tasks: [
+          { text: 'Set up GitHub Actions: run pytest on every push to main', tag: 'build' },
+          { text: 'Understand environment variables — never commit secrets, use .env + secret managers', tag: 'concept' },
+          { text: 'Deploy to Railway or Render — understand what a Procfile/start command does', tag: 'build' },
+          { text: 'Set up database migrations with Alembic — understand up and down migrations', tag: 'build' },
+          { text: 'Understand what happens during deployment: old instance, new instance, zero-downtime', tag: 'concept' },
+          { text: 'Add structured logging — every request logs method, path, status, duration', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Phase 3 completion test — app is live with real users',
+        tasks: [
+          { text: 'A user places an order. Walk through every system call from checkout click to confirmation email.', tag: 'test' },
+          { text: 'Your webhook is called twice for the same payment. What happens? How do you prevent double fulfilment?', tag: 'test' },
+          { text: 'Two users buy the last item simultaneously. What happens without locking? How do you fix it?', tag: 'test' },
+          { text: 'Your migration fails halfway through. What is the state of your database? What do you do?', tag: 'test' },
+          { text: 'Explain cache invalidation: when does stale product data become a real bug in your app?', tag: 'test' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'phase-4', cls: 'phase-4', label: 'Phase 4', open: false,
+    title: 'Docker, microservices & Kubernetes',
+    subtitle: '~10–12 weeks · ONLY after Phase 3 ships to real users',
+    gate: 'This phase only earns its place after you have shipped Phase 3. Kubernetes solves operational problems that only become real after you have run a monolith under real load. If you start here without Phase 3 pain, you will cargo-cult the tools.',
+    weeks: [
+      {
+        title: 'Week 23–25 — Containerise the monolith first',
+        concept: 'Docker solves "it works on my machine." A container bundles your app + its exact environment. Containerise the monolith first — understand what Docker actually solves before you think about splitting services.',
+        tasks: [
+          { text: 'Write a Dockerfile for your Flask app — understand each layer (FROM, RUN, COPY, CMD)', tag: 'build' },
+          { text: 'Understand layer caching — why COPY requirements.txt before COPY . matters', tag: 'concept' },
+          { text: 'Write docker-compose.yml: app + postgres + redis together', tag: 'build' },
+          { text: 'Understand volumes: why database data must be persisted outside the container', tag: 'concept' },
+          { text: 'Understand environment variables in Docker: .env vs --env vs docker secrets', tag: 'concept' },
+          { text: 'Push to Docker Hub — understand image tags, versioning', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 25–28 — Identify and extract one microservice',
+        concept: 'Split along business capability boundaries, not technical layers. Auth service, Order service, Notification service, Product service. The notification service is the easiest to extract — it has no shared DB and communicates via events.',
+        tasks: [
+          { text: 'Identify the correct split points in your monolith — document why each boundary exists', tag: 'design' },
+          { text: 'Understand inter-service communication: synchronous REST vs async message queues', tag: 'concept' },
+          { text: 'Understand the problems microservices introduce: network latency, distributed transactions, data consistency', tag: 'concept' },
+          { text: 'Extract the notification service: it listens on a queue, sends emails, has no DB of its own', tag: 'build' },
+          { text: 'Set up RabbitMQ or Redis Streams — OrderPlaced event triggers notification service', tag: 'build' },
+          { text: 'Implement retry logic in the notification service — what happens if email sending fails?', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Week 28–32 — Kubernetes fundamentals',
+        concept: 'Kubernetes orchestrates containers: runs them, restarts them on failure, scales them, and routes traffic. A Pod is one running container. A Deployment manages N identical Pods. A Service exposes Pods to the network. An Ingress routes external traffic.',
+        tasks: [
+          { text: 'Understand Pods, Deployments, Services, ConfigMaps, Secrets — the mental model', tag: 'concept' },
+          { text: 'Run your app locally on minikube — deploy with kubectl apply', tag: 'build' },
+          { text: 'Write a Deployment YAML: replicas, resource limits, liveness probe, readiness probe', tag: 'build' },
+          { text: 'Understand why liveness vs readiness probes are different — what happens during a bad deploy', tag: 'concept' },
+          { text: 'Set up Horizontal Pod Autoscaler — understand what triggers scaling', tag: 'build' },
+          { text: 'Understand rolling deploys: how Kubernetes updates without downtime', tag: 'concept' },
+        ]
+      },
+      {
+        title: 'Week 32–34 — Observability',
+        concept: 'You cannot debug what you cannot see. Logs tell you what happened. Metrics tell you the health trend. Traces tell you where time was spent across services. All three are required in production.',
+        tasks: [
+          { text: 'Understand logs vs metrics vs traces — the three pillars of observability', tag: 'concept' },
+          { text: 'Add structured JSON logging to every service — correlation ID spans a request across services', tag: 'build' },
+          { text: 'Set up Prometheus + Grafana — instrument request rate, error rate, latency', tag: 'build' },
+          { text: 'Add distributed tracing with OpenTelemetry — see a request span multiple services', tag: 'build' },
+          { text: 'Set up alerting: page when error rate exceeds 1% or p99 latency exceeds 500ms', tag: 'build' },
+        ]
+      }
+    ]
+  },
+  {
+    id: 'phase-bonus', cls: 'phase-bonus', label: 'React path', open: false,
+    title: 'React frontend — after Phase 2 auth API is working',
+    subtitle: 'Start alongside late Phase 2 · replaces Jinja templates · not a prerequisite for Phase 3',
+    gate: 'Start React only after your Python API returns JSON correctly. React is a frontend — it needs a working API to call. Building React before your API exists means you are building in the dark.',
+    weeks: [
+      {
+        title: 'React fundamentals — weeks 9–11 (parallel with Phase 2 week 9+)',
+        concept: 'React is a UI library. A component is a function that takes props and returns JSX. State lives in useState. Side effects (fetch, timers) live in useEffect. Start with vanilla JS DOM manipulation first — then React will make sense.',
+        tasks: [
+          { text: 'Understand the DOM — build a product listing page with vanilla JS + fetch before touching React', tag: 'build' },
+          { text: 'Understand why React exists: manual DOM updates are error-prone at scale', tag: 'concept' },
+          { text: 'Understand JSX: it compiles to React.createElement() calls — it is not HTML', tag: 'concept' },
+          { text: 'Understand props: read-only data passed from parent to child', tag: 'concept' },
+          { text: 'Understand useState: re-renders happen when state changes, not when variables change', tag: 'concept' },
+          { text: 'Understand useEffect: runs after render. Empty deps = once. [value] = when value changes', tag: 'concept' },
+          { text: 'Build: ProductList component — fetch /api/products, render cards, loading state, error state', tag: 'build' },
+        ]
+      },
+      {
+        title: 'React state management',
+        concept: 'Local state (useState) for component-level data. Context for global data like the logged-in user. React Query for server state (fetching, caching, refetching). Redux only if the app is genuinely complex — do not reach for it by default.',
+        tasks: [
+          { text: 'Understand prop drilling and why it becomes painful at depth', tag: 'concept' },
+          { text: 'Implement AuthContext: currentUser available anywhere without prop drilling', tag: 'build' },
+          { text: 'Understand React Query: it handles loading/error/stale/refetch — you don\'t need useEffect for fetching', tag: 'concept' },
+          { text: 'Replace fetch+useEffect with React Query in your product listing', tag: 'build' },
+          { text: 'Implement cart state: add to cart, remove, quantity update — all in context', tag: 'build' },
+          { text: 'Understand when NOT to use global state — most state should be local', tag: 'concept' },
+        ]
+      },
+      {
+        title: 'React routing and auth flow',
+        concept: 'React Router maps URLs to components. A protected route checks auth before rendering. If not authenticated, redirect to /login. After login, redirect back to the page the user tried to visit.',
+        tasks: [
+          { text: 'Set up React Router: / → home, /products → listing, /product/:id → detail, /checkout → checkout', tag: 'build' },
+          { text: 'Implement ProtectedRoute component: check auth, redirect if not logged in', tag: 'build' },
+          { text: 'Implement login flow: POST /api/login → store JWT in httpOnly cookie (not localStorage)', tag: 'build' },
+          { text: 'Understand why storing JWTs in localStorage is insecure — XSS can steal it', tag: 'concept' },
+          { text: 'Implement logout: clear cookie, redirect to /login, clear all React Query cache', tag: 'build' },
+        ]
+      },
+      {
+        title: 'Advanced React',
+        concept: 'Performance: useMemo memoises a computed value. useCallback memoises a function. React.memo prevents re-render if props unchanged. Use these only when you have a measured performance problem — not by default.',
+        tasks: [
+          { text: 'Understand React rendering: when does a component re-render? Why does it matter?', tag: 'concept' },
+          { text: 'Understand useMemo and useCallback — use React DevTools Profiler to find actual slow renders', tag: 'concept' },
+          { text: 'Implement code splitting with React.lazy + Suspense — reduce initial bundle size', tag: 'build' },
+          { text: 'Implement virtual scrolling for the product list with thousands of items', tag: 'build' },
+          { text: 'Understand error boundaries — what happens when a child component throws?', tag: 'concept' },
+          { text: 'Write component tests with React Testing Library — test behaviour not implementation', tag: 'build' },
+        ]
+      }
+    ]
+  }
+];
+
+const TAGS = { build: 'build', concept: 'concept', exercise: 'exercise', test: 'test', design: 'design' };
+
+let state = JSON.parse(localStorage.getItem('roadmap_v3') || '{}');
+let timerInterval = null;
+let timerRunning = false;
+let timerSeconds = 7200;
+let sessionsToday = parseInt(localStorage.getItem('roadmap_sessions_today') || '0');
+let totalSessions = parseInt(localStorage.getItem('roadmap_total_sessions') || '0');
+let totalSeconds = parseInt(localStorage.getItem('roadmap_total_seconds') || '0');
+let openPhases = JSON.parse(localStorage.getItem('roadmap_open_phases') || '{"phase-1":true}');
+
+function getRoadmapPayload() {
+  return {
+    state,
+    sessionsToday,
+    totalSessions,
+    totalSeconds,
+    openPhases
+  };
+}
+
+function applyRoadmapPayload(payload) {
+  const next = payload && typeof payload === 'object' ? payload : {};
+  state = next.state && typeof next.state === 'object' ? next.state : {};
+  sessionsToday = parseInt(next.sessionsToday || '0', 10) || 0;
+  totalSessions = parseInt(next.totalSessions || '0', 10) || 0;
+  totalSeconds = parseInt(next.totalSeconds || '0', 10) || 0;
+  openPhases = next.openPhases && typeof next.openPhases === 'object' ? next.openPhases : { 'phase-1': true };
+}
+
+function saveState() {
+  localStorage.setItem('roadmap_v3', JSON.stringify(state));
+  localStorage.setItem('roadmap_sessions_today', sessionsToday);
+  localStorage.setItem('roadmap_total_sessions', totalSessions);
+  localStorage.setItem('roadmap_total_seconds', totalSeconds);
+  localStorage.setItem('roadmap_open_phases', JSON.stringify(openPhases));
+  if (window.ProgressSync) {
+    ProgressSync.saveTrack('roadmap', getRoadmapPayload()).catch(() => {});
+  }
+}
+
+function toggleTask(taskId) {
+  state[taskId] = !state[taskId];
+  saveState();
+  renderAll();
+}
+
+function togglePhase(phaseId) {
+  openPhases[phaseId] = !openPhases[phaseId];
+  saveState();
+  renderAll();
+}
+
+function formatTime(s) {
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-btn').textContent = 'Resume';
+    document.getElementById('timer-btn').classList.remove('active');
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-btn').textContent = 'Pause';
+    document.getElementById('timer-btn').classList.add('active');
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      totalSeconds++;
+      if (timerSeconds <= 0) {
+        timerSeconds = 0;
+        clearInterval(timerInterval);
+        timerRunning = false;
+        totalSessions++;
+        sessionsToday++;
+        localStorage.setItem('roadmap_sessions_today', sessionsToday);
+        saveState();
+        document.getElementById('timer-btn').textContent = 'Start session';
+        document.getElementById('timer-btn').classList.remove('active');
+        document.getElementById('session-count').textContent = `${sessionsToday} session${sessionsToday !== 1 ? 's' : ''} today`;
+        updateStats();
+      }
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+      updateStats();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 7200;
+  document.getElementById('timer-display').textContent = '2:00:00';
+  document.getElementById('timer-btn').textContent = 'Start session';
+  document.getElementById('timer-btn').classList.remove('active');
+}
+
+function updateStats() {
+  const allTasks = [];
+  PHASES.forEach(p => p.weeks.forEach(w => w.tasks.forEach(t => allTasks.push(p.id + '_' + w.title + '_' + t.text))));
+  const done = allTasks.filter(id => state[id]).length;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-total').textContent = allTasks.length;
+  document.getElementById('s-sessions').textContent = totalSessions;
+  const h = Math.floor(totalSeconds / 3600);
+  document.getElementById('s-hours').textContent = h + 'h';
+  document.getElementById('session-count').textContent = `${sessionsToday} session${sessionsToday !== 1 ? 's' : ''} today`;
+  const pct = allTasks.length ? Math.round(done / allTasks.length * 100) : 0;
+  document.getElementById('global-bar').style.width = pct + '%';
+  document.getElementById('global-label').textContent = `${done} of ${allTasks.length} tasks complete · ${pct}%`;
+
+  let currentPhase = 1;
+  PHASES.forEach((p, i) => {
+    const pTasks = [];
+    p.weeks.forEach(w => w.tasks.forEach(t => pTasks.push(p.id + '_' + w.title + '_' + t.text)));
+    const pDone = pTasks.filter(id => state[id]).length;
+    if (pDone === pTasks.length && pTasks.length > 0 && i < PHASES.length - 1) currentPhase = i + 2;
+  });
+  document.getElementById('s-phase').textContent = currentPhase;
+}
+
+function renderAll() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+  PHASES.forEach(phase => {
+    const allPhaseTasks = [];
+    phase.weeks.forEach(w => w.tasks.forEach(t => allPhaseTasks.push(phase.id + '_' + w.title + '_' + t.text)));
+    const donePhaseTasks = allPhaseTasks.filter(id => state[id]).length;
+    const phasePct = allPhaseTasks.length ? Math.round(donePhaseTasks / allPhaseTasks.length * 100) : 0;
+    const isOpen = openPhases[phase.id] !== undefined ? openPhases[phase.id] : phase.open;
+
+    const block = document.createElement('div');
+    block.className = `phase-block ${phase.cls}`;
+
+    let weeksHTML = '';
+    phase.weeks.forEach(week => {
+      let tasksHTML = '';
+      week.tasks.forEach(task => {
+        const taskId = phase.id + '_' + week.title + '_' + task.text;
+        const done = !!state[taskId];
+        tasksHTML += `<div class="task-row" onclick="toggleTask('${taskId.replace(/'/g,"\\'")}')">
+          <div class="task-check ${done ? 'done' : ''}"></div>
+          <span class="task-text ${done ? 'done' : ''}">${task.text}</span>
+          <span class="task-tag tag-${task.tag}">${task.tag}</span>
+        </div>`;
+      });
+      const conceptHTML = week.concept ? `<div class="concept-box"><p>${week.concept}</p></div>` : '';
+      weeksHTML += `<div class="week-block">
+        <div class="week-header"><div class="week-title">${week.title}</div></div>
+        ${conceptHTML}${tasksHTML}
+      </div>`;
+    });
+
+    const gateHTML = phase.gate ? `<div class="gate-warning"><p>Gate: ${phase.gate}</p></div>` : '';
+    const noteKey = 'note_' + phase.id;
+    const noteVal = (state[noteKey] || '').replace(/"/g, '&quot;');
+
+    block.innerHTML = `
+      <div class="phase-header" onclick="togglePhase('${phase.id}')">
+        <span class="phase-badge">${phase.label}</span>
+        <div style="flex:1">
+          <div class="phase-title">${phase.title}</div>
+          <div class="phase-subtitle">${phase.subtitle}</div>
+        </div>
+        <div class="phase-meta">${donePhaseTasks}/${allPhaseTasks.length}</div>
+        <div class="phase-chevron ${isOpen ? 'open' : ''}">&#8964;</div>
+      </div>
+      <div class="phase-progress"><div class="phase-progress-fill" style="width:${phasePct}%"></div></div>
+      ${isOpen ? `<div class="phase-body">${gateHTML}${weeksHTML}
+        <div class="note-area" style="padding-top:4px">
+          <div class="note-label">Notes for this phase</div>
+          <textarea placeholder="Add notes, blockers, questions, things to revisit..." onchange="saveNote('${phase.id}', this.value)">${noteVal}</textarea>
+        </div>
+      </div>` : ''}
+    `;
+    container.appendChild(block);
+  });
+  updateStats();
+}
+
+function saveNote(phaseId, value) {
+  state['note_' + phaseId] = value;
+  saveState();
+}
+
+async function initRoadmapPage() {
+  if (window.ProgressSync) {
+    applyRoadmapPayload(await ProgressSync.loadTrack('roadmap', getRoadmapPayload()));
+    saveState();
+  }
+
+  renderAll();
+  document.getElementById('session-count').textContent = `${sessionsToday} session${sessionsToday !== 1 ? 's' : ''} today`;
+}
+
+initRoadmapPage();
+</script>
+</body>
+</html>

@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML from Scratch — Rohan's Learning Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0D1117;
+    --bg2: #161B22;
+    --bg3: #21262D;
+    --bg4: #30363D;
+    --border: #30363D;
+    --border2: #484F58;
+    --text: #E6EDF3;
+    --text2: #8B949E;
+    --text3: #6E7681;
+    --blue: #58A6FF;
+    --blue-dim: #1F3A5F;
+    --green: #3FB950;
+    --green-dim: #1A3A22;
+    --amber: #D29922;
+    --amber-dim: #3A2A10;
+    --red: #F85149;
+    --red-dim: #3A1A1A;
+    --purple: #BC8CFF;
+    --purple-dim: #2A1F4A;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* LAYOUT */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: .02em;
+    margin-bottom: 2px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .progress-wrap {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 6px;
+    font-family: var(--mono);
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    border-radius: 2px;
+    transition: width .4s ease;
+  }
+
+  .nav-section {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text3);
+    padding: 4px 16px 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background .15s;
+    font-size: 13px;
+    color: var(--text2);
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--blue-dim);
+    color: var(--blue);
+    border-left-color: var(--blue);
+  }
+
+  .nav-item.done { color: var(--green); }
+  .nav-item.done .nav-dot { background: var(--green); }
+
+  .nav-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--bg4);
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-dot { background: var(--blue); }
+
+  .nav-lock {
+    font-size: 10px;
+    margin-left: auto;
+    opacity: .4;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .streak-fire { font-size: 16px; }
+  .streak-count { font-family: var(--mono); color: var(--amber); font-weight: 600; }
+
+  /* MAIN */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .topbar {
+    height: 48px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .topbar-breadcrumb {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  .topbar-breadcrumb span { color: var(--text); }
+
+  .topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  .btn {
+    font-size: 12px;
+    font-family: var(--sans);
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .btn:hover { background: var(--bg4); color: var(--text); }
+
+  .btn-primary {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #0D1117;
+    font-weight: 500;
+  }
+
+  .btn-primary:hover { background: #79BAFF; }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+  }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  .home-hero {
+    background: linear-gradient(135deg, var(--bg2) 0%, var(--purple-dim) 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(88,166,255,.08) 0%, transparent 70%);
+  }
+
+  .home-hero h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .home-hero h1 span { color: var(--blue); }
+
+  .home-hero p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    max-width: 500px;
+    margin-bottom: 16px;
+  }
+
+  .phase-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .phase-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .phase-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-1px);
+  }
+
+  .phase-card.current { border-color: var(--blue); }
+
+  .phase-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 8px;
+  }
+
+  .phase-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .phase-card p { font-size: 12px; color: var(--text3); line-height: 1.5; }
+
+  .phase-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-family: var(--mono);
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-top: 8px;
+  }
+
+  .status-active { background: var(--blue-dim); color: var(--blue); }
+  .status-locked { background: var(--bg4); color: var(--text3); }
+  .status-done { background: var(--green-dim); color: var(--green); }
+
+  /* LESSON */
+  .lesson-header {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lesson-tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+
+  .lesson-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .lesson-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    max-width: 600px;
+  }
+
+  .lesson-meta {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* CONTENT BLOCKS */
+  .block { margin-bottom: 20px; }
+
+  .block-concept {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .block-concept h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .block-concept p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.65;
+  }
+
+  .block-info {
+    border-left: 2px solid var(--blue);
+    background: var(--blue-dim);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+  }
+
+  .block-info p { font-size: 13px; color: #A8D8FF; line-height: 1.6; }
+
+  .block-warn {
+    border-left: 2px solid var(--amber);
+    background: var(--amber-dim);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+  }
+
+  .block-warn p { font-size: 13px; color: #F0C97A; line-height: 1.6; }
+
+  .block-success {
+    border-left: 2px solid var(--green);
+    background: var(--green-dim);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+  }
+
+  .block-success p { font-size: 13px; color: #7EE787; line-height: 1.6; }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    padding: 8px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+
+  .code-dots { display: flex; gap: 5px; }
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #FF5F56; }
+  .dot-yellow { background: #FFBD2E; }
+  .dot-green { background: #27C93F; }
+
+  .code-filename {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    margin-left: 4px;
+  }
+
+  .code-copy {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text3);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--sans);
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all .15s;
+  }
+
+  .code-copy:hover { background: var(--bg4); color: var(--text); }
+
+  pre.code-body {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    padding: 16px;
+    overflow-x: auto;
+    color: var(--text);
+    white-space: pre;
+  }
+
+  /* Syntax colors */
+  .kw { color: #FF7B72; }
+  .fn { color: #D2A8FF; }
+  .str { color: #A5D6FF; }
+  .cm { color: #8B949E; font-style: italic; }
+  .num { color: #79C0FF; }
+  .cls { color: #FFA657; }
+
+  /* QUIZ */
+  .quiz-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+
+  .quiz-q {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 7px; }
+
+  .quiz-opt {
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    cursor: pointer;
+    text-align: left;
+    transition: all .15s;
+    font-family: var(--sans);
+    line-height: 1.4;
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--border2);
+    color: var(--text);
+    background: var(--bg4);
+  }
+
+  .quiz-opt.correct {
+    background: var(--green-dim);
+    border-color: var(--green);
+    color: #7EE787;
+  }
+
+  .quiz-opt.wrong {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: #FDA0A0;
+  }
+
+  .quiz-feedback {
+    display: none;
+    margin-top: 10px;
+    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    line-height: 1.5;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: var(--green-dim); color: #7EE787; }
+  .quiz-feedback.bad { background: var(--red-dim); color: #FDA0A0; }
+
+  /* EXERCISE */
+  .exercise-block {
+    background: var(--bg2);
+    border: 1px solid var(--amber);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+
+  .exercise-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--amber);
+    margin-bottom: 8px;
+  }
+
+  .exercise-block h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .exercise-block p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 6px;
+  }
+
+  /* ASK AI */
+  .ask-ai-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .ask-ai-label {
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--purple);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ask-ai-input-wrap { display: flex; gap: 8px; margin-bottom: 10px; }
+
+  .ask-ai-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--sans);
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  .ask-ai-input:focus { border-color: var(--blue); }
+  .ask-ai-input::placeholder { color: var(--text3); }
+
+  .ask-ai-response {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    min-height: 80px;
+    display: none;
+    white-space: pre-wrap;
+    font-family: var(--sans);
+  }
+
+  .ask-ai-response.show { display: block; }
+
+  .ask-ai-response.loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text3);
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--bg4);
+    border-top-color: var(--blue);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .quick-questions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .quick-q {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text3);
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .quick-q:hover { border-color: var(--purple); color: var(--purple); }
+
+  /* CONCEPT MAP */
+  .concept-map-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+
+  .map-title {
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--text3);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+
+  .map-svg { min-width: 500px; }
+
+  /* LESSON NAV */
+  .lesson-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .lesson-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .lesson-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--bg4);
+    cursor: pointer;
+    transition: background .15s;
+  }
+
+  .lesson-dot.active { background: var(--blue); }
+  .lesson-dot.done { background: var(--green); }
+
+  /* AI THINKING indicator */
+  .thinking-dots span {
+    animation: blink 1.2s infinite;
+    font-size: 18px;
+    color: var(--blue);
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: .2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100% { opacity: 0; } 40% { opacity: 1; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .content { padding: 16px; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+  .inline-code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--bg3);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--purple);
+  }
+
+  strong { font-weight: 600; color: var(--text); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">ml_from_scratch/</div>
+      <div class="logo-sub">Rohan's learning engine</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>overall progress</span>
+        <span id="prog-pct">4%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="prog-fill" style="width:4%"></div>
+      </div>
+    </div>
+
+    <div style="overflow-y:auto;flex:1">
+      <div class="nav-section">
+        <div class="nav-section-label">Start here</div>
+        <div class="nav-item active" onclick="showScreen('home')">
+          <div class="nav-dot" style="background:var(--blue)"></div>
+          Overview & roadmap
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Stage 1 — Math</div>
+        <div class="nav-item" onclick="showLesson('vectors')">
+          <div class="nav-dot"></div>
+          Vectors & matrices
+        </div>
+        <div class="nav-item" onclick="showLesson('matmul')">
+          <div class="nav-dot" style="background:var(--green)"></div>
+          Matrix multiplication ✓
+        </div>
+        <div class="nav-item" onclick="showLesson('derivatives')">
+          <div class="nav-dot"></div>
+          Derivatives & chain rule
+        </div>
+        <div class="nav-item" onclick="showLesson('gradients')">
+          <div class="nav-dot"></div>
+          Gradients & descent
+        </div>
+        <div class="nav-item" onclick="showLesson('probability')">
+          <div class="nav-dot"></div>
+          Probability & softmax
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Stage 2 — NumPy</div>
+        <div class="nav-item" onclick="showLesson('numpy-arrays')">
+          <div class="nav-dot"></div>
+          Arrays & broadcasting
+        </div>
+        <div class="nav-item" onclick="showLesson('numpy-ops')">
+          <div class="nav-dot"></div>
+          Vectorisation & speed
+        </div>
+        <div class="nav-item" onclick="showLesson('linear-layer')">
+          <div class="nav-dot"></div>
+          Linear layer from scratch
+        </div>
+        <div class="nav-item" onclick="showLesson('activations')">
+          <div class="nav-dot"></div>
+          Activation functions
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Stage 3 — Neural Nets</div>
+        <div class="nav-item" onclick="showLesson('autograd')">
+          <div class="nav-dot"></div>
+          Autograd from scratch
+        </div>
+        <div class="nav-item" onclick="showLesson('backprop')">
+          <div class="nav-dot"></div>
+          Backpropagation
+        </div>
+        <div class="nav-item" onclick="showLesson('mlp')">
+          <div class="nav-dot"></div>
+          Build a full MLP
+        </div>
+        <div class="nav-item" onclick="showLesson('training-loop')">
+          <div class="nav-dot"></div>
+          Training loop
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Stage 4 — Transformers</div>
+        <div class="nav-item" onclick="showLesson('tokenization')">
+          <div class="nav-dot"></div>
+          Tokenisation & BPE
+          <span class="nav-lock">🔒</span>
+        </div>
+        <div class="nav-item" onclick="showLesson('embeddings')">
+          <div class="nav-dot"></div>
+          Embeddings
+          <span class="nav-lock">🔒</span>
+        </div>
+        <div class="nav-item" onclick="showLesson('attention')">
+          <div class="nav-dot"></div>
+          Self-attention
+          <span class="nav-lock">🔒</span>
+        </div>
+        <div class="nav-item" onclick="showLesson('transformer')">
+          <div class="nav-dot"></div>
+          Full transformer
+          <span class="nav-lock">🔒</span>
+        </div>
+        <div class="nav-item" onclick="showLesson('gpt')">
+          <div class="nav-dot"></div>
+          Build a GPT
+          <span class="nav-lock">🔒</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Stage 5 — Modern LLMs</div>
+        <div class="nav-item" onclick="showLesson('rag')">
+          <div class="nav-dot"></div>
+          RAG systems
+          <span class="nav-lock">🔒</span>
+        </div>
+        <div class="nav-item" onclick="showLesson('finetuning')">
+          <div class="nav-dot"></div>
+          Fine-tuning & LoRA
+          <span class="nav-lock">🔒</span>
+        </div>
+        <div class="nav-item" onclick="showLesson('agents')">
+          <div class="nav-dot"></div>
+          Agents & tool use
+          <span class="nav-lock">🔒</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="streak">
+        <span class="streak-fire">🔥</span>
+        <span>Current streak:</span>
+        <span class="streak-count" id="streak-count">1</span>
+        <span>days</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-breadcrumb" id="breadcrumb">
+        ml_from_scratch / <span>overview</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" onclick="showScreen('ask')">✦ Ask AI</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- HOME SCREEN -->
+      <div class="screen active" id="screen-home">
+        <div class="home-hero">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:10px;letter-spacing:.06em;">WELCOME BACK, ROHAN</div>
+          <h1>Build ML from the <span>ground up.</span></h1>
+          <p>No frameworks first. Every concept implemented from scratch — math to matrix multiply to backprop to transformers. You understand what every line does, or you don't move on.</p>
+          <button class="btn btn-primary" onclick="showLesson('matmul')">Continue → Matrix multiply</button>
+        </div>
+
+        <div style="font-size:12px;font-family:var(--mono);color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;">Your path</div>
+        <div class="phase-cards">
+          <div class="phase-card current" onclick="showLesson('vectors')">
+            <div class="phase-num" style="color:var(--blue)">Stage 1</div>
+            <h3>Math foundations</h3>
+            <p>Vectors, matrices, derivatives, gradient descent, probability</p>
+            <div class="phase-status status-active">● In progress</div>
+          </div>
+          <div class="phase-card" onclick="showLesson('numpy-arrays')">
+            <div class="phase-num" style="color:var(--green)">Stage 2</div>
+            <h3>NumPy from scratch</h3>
+            <p>Arrays, broadcasting, vectorisation, linear layer</p>
+            <div class="phase-status status-locked">○ After Stage 1</div>
+          </div>
+          <div class="phase-card" onclick="showLesson('autograd')">
+            <div class="phase-num" style="color:var(--purple)">Stage 3</div>
+            <h3>Neural networks</h3>
+            <p>Autograd, backprop, MLP, training loop</p>
+            <div class="phase-status status-locked">○ Locked</div>
+          </div>
+          <div class="phase-card" onclick="showLesson('attention')">
+            <div class="phase-num" style="color:var(--amber)">Stage 4</div>
+            <h3>Transformers</h3>
+            <p>Attention, multi-head, positional encoding, GPT</p>
+            <div class="phase-status status-locked">○ Locked</div>
+          </div>
+          <div class="phase-card" onclick="showLesson('rag')">
+            <div class="phase-num" style="color:var(--red)">Stage 5</div>
+            <h3>Modern LLMs</h3>
+            <p>RAG, fine-tuning, LoRA, agents, production AI</p>
+            <div class="phase-status status-locked">○ Locked</div>
+          </div>
+        </div>
+
+        <!-- Concept map -->
+        <div class="concept-map-wrap">
+          <div class="map-title">dependency map — every concept builds on the last</div>
+          <svg class="map-svg" viewBox="0 0 620 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#484F58"/>
+              </marker>
+              <marker id="arr-blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#58A6FF"/>
+              </marker>
+            </defs>
+            <!-- Nodes -->
+            <rect x="10" y="70" width="80" height="36" rx="6" fill="#1F3A5F" stroke="#58A6FF" stroke-width="1.5"/>
+            <text x="50" y="85" text-anchor="middle" fill="#58A6FF" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">Linear</text>
+            <text x="50" y="98" text-anchor="middle" fill="#58A6FF" font-size="10" font-family="JetBrains Mono, monospace">Algebra</text>
+
+            <rect x="115" y="70" width="80" height="36" rx="6" fill="#1F3A5F" stroke="#58A6FF" stroke-width="1.5"/>
+            <text x="155" y="85" text-anchor="middle" fill="#58A6FF" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">Calculus</text>
+            <text x="155" y="98" text-anchor="middle" fill="#58A6FF" font-size="10" font-family="JetBrains Mono, monospace">chain rule</text>
+
+            <rect x="220" y="70" width="80" height="36" rx="6" fill="#21262D" stroke="#484F58" stroke-width="1"/>
+            <text x="260" y="85" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">NumPy +</text>
+            <text x="260" y="98" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace">autograd</text>
+
+            <rect x="325" y="70" width="80" height="36" rx="6" fill="#21262D" stroke="#484F58" stroke-width="1"/>
+            <text x="365" y="85" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">Neural</text>
+            <text x="365" y="98" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace">nets</text>
+
+            <rect x="430" y="70" width="80" height="36" rx="6" fill="#21262D" stroke="#484F58" stroke-width="1"/>
+            <text x="470" y="85" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">Trans-</text>
+            <text x="470" y="98" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace">formers</text>
+
+            <rect x="535" y="70" width="75" height="36" rx="6" fill="#21262D" stroke="#484F58" stroke-width="1"/>
+            <text x="572" y="85" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace" font-weight="600">LLMs</text>
+            <text x="572" y="98" text-anchor="middle" fill="#8B949E" font-size="10" font-family="JetBrains Mono, monospace">+ RAG</text>
+
+            <!-- Arrows -->
+            <line x1="91" y1="88" x2="113" y2="88" stroke="#58A6FF" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+            <line x1="196" y1="88" x2="218" y2="88" stroke="#484F58" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="301" y1="88" x2="323" y2="88" stroke="#484F58" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="406" y1="88" x2="428" y2="88" stroke="#484F58" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="511" y1="88" x2="533" y2="88" stroke="#484F58" stroke-width="1" marker-end="url(#arr)"/>
+
+            <!-- Labels below -->
+            <text x="50" y="125" text-anchor="middle" fill="#3FB950" font-size="9" font-family="JetBrains Mono, monospace">● active</text>
+            <text x="155" y="125" text-anchor="middle" fill="#3FB950" font-size="9" font-family="JetBrains Mono, monospace">● active</text>
+            <text x="260" y="125" text-anchor="middle" fill="#6E7681" font-size="9" font-family="JetBrains Mono, monospace">○ next</text>
+            <text x="365" y="125" text-anchor="middle" fill="#6E7681" font-size="9" font-family="JetBrains Mono, monospace">○ locked</text>
+            <text x="470" y="125" text-anchor="middle" fill="#6E7681" font-size="9" font-family="JetBrains Mono, monospace">○ locked</text>
+            <text x="572" y="125" text-anchor="middle" fill="#6E7681" font-size="9" font-family="JetBrains Mono, monospace">○ locked</text>
+
+            <!-- You are here -->
+            <text x="50" y="145" text-anchor="middle" fill="#58A6FF" font-size="9" font-family="JetBrains Mono, monospace">← you are here</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- LESSON SCREEN -->
+      <div class="screen" id="screen-lesson">
+        <div id="lesson-content"></div>
+      </div>
+
+      <!-- ASK AI SCREEN -->
+      <div class="screen" id="screen-ask">
+        <div class="lesson-header">
+          <div class="lesson-tag">AI Tutor</div>
+          <div class="lesson-title">Ask anything about ML/AI</div>
+          <div class="lesson-desc">Ask any concept, implementation question, or "explain this to me like I'm building it from scratch." The AI knows your level and your full roadmap.</div>
+        </div>
+
+        <div class="ask-ai-section">
+          <div class="ask-ai-label">
+            <span>✦</span> Your question
+          </div>
+          <div class="quick-questions">
+            <div class="quick-q" onclick="setQ('Why does matrix multiplication work the way it does?')">Why matmul works?</div>
+            <div class="quick-q" onclick="setQ('Explain the chain rule and why it matters for backprop')">Chain rule & backprop</div>
+            <div class="quick-q" onclick="setQ('What exactly is a gradient and why do we follow it downhill?')">What is a gradient?</div>
+            <div class="quick-q" onclick="setQ('Explain self-attention from scratch like I have never seen it before')">Self-attention explained</div>
+            <div class="quick-q" onclick="setQ('What is the difference between a transformer and an RNN and why did transformers win?')">Transformer vs RNN</div>
+            <div class="quick-q" onclick="setQ('How does RAG work and what problem does it solve?')">How RAG works</div>
+            <div class="quick-q" onclick="setQ('What is LoRA and how does it fine-tune a model efficiently?')">What is LoRA?</div>
+            <div class="quick-q" onclick="setQ('Explain the softmax function and why we use it for classification')">Softmax explained</div>
+          </div>
+          <div class="ask-ai-input-wrap">
+            <input class="ask-ai-input" id="ai-input" type="text" placeholder="Ask any ML/AI concept, implementation detail, or 'why does X work?'..." onkeydown="if(event.key==='Enter')askAI()"/>
+            <button class="btn btn-primary" onclick="askAI()">Ask</button>
+          </div>
+          <div class="ask-ai-response" id="ai-response"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="sync-client.js"></script>
+<script>
+// ─── LESSON DATA ───────────────────────────────────────────────
+const LESSONS = {
+  'matmul': {
+    tag: 'Stage 1 — Math',
+    title: 'Matrix multiplication from scratch',
+    desc: 'The single most important operation in all of ML. Every neural network layer, every attention head, every embedding projection — it all reduces to this.',
+    time: '45 min',
+    sections: [
+      {
+        type: 'concept',
+        title: 'What a matrix multiply actually is',
+        body: `A matrix multiplication takes two grids of numbers and produces a third. The rule:\n\n<strong>(m, k) × (k, n) → (m, n)</strong>\n\nThe inner dimensions must match. The output takes the outer dimensions. Each output cell C[i][j] is the <strong>dot product</strong> of row i from A with column j from B.`
+      },
+      {
+        type: 'info',
+        body: `<strong>Geometric meaning:</strong> the dot product measures alignment between two vectors. Large value = they point in the same direction. This is why it's used everywhere in ML — a neuron's output is how much its input "aligns with" its weights.`
+      },
+      {
+        type: 'code',
+        filename: 'matmul_from_scratch.py',
+        code: `<span class="kw">def</span> <span class="fn">matmul</span>(A, B):
+    rows_A = <span class="fn">len</span>(A)
+    cols_A = <span class="fn">len</span>(A[<span class="num">0</span>])
+    cols_B = <span class="fn">len</span>(B[<span class="num">0</span>])
+
+    <span class="cm"># Inner dims must match</span>
+    <span class="kw">assert</span> <span class="fn">len</span>(B) == cols_A
+
+    <span class="cm"># Output matrix, initialised to zeros</span>
+    C = [[<span class="num">0.0</span>] * cols_B <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(rows_A)]
+
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(rows_A):     <span class="cm"># output row</span>
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(cols_B):  <span class="cm"># output col</span>
+            <span class="kw">for</span> k <span class="kw">in</span> <span class="fn">range</span>(cols_A): <span class="cm"># dot product</span>
+                C[i][j] += A[i][k] * B[k][j]
+    <span class="kw">return</span> C
+
+<span class="cm"># Test it</span>
+A = [[<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>],[<span class="num">4</span>,<span class="num">5</span>,<span class="num">6</span>]]
+B = [[<span class="num">7</span>,<span class="num">8</span>],[<span class="num">9</span>,<span class="num">10</span>],[<span class="num">11</span>,<span class="num">12</span>]]
+<span class="fn">print</span>(<span class="fn">matmul</span>(A, B))  <span class="cm"># [[58,64],[139,154]]</span>`
+      },
+      {
+        type: 'quiz',
+        q: 'If A has shape (32, 768) and W has shape (768, 512), what is A @ W and what does it represent?',
+        options: [
+          { text: '(768, 768) — a square matrix', correct: false, feedback: 'No. Remember: (m,k) × (k,n) → (m,n). The inner k=768 disappears.' },
+          { text: '(32, 512) — a batch of 32 inputs, each projected from 768 to 512 dimensions', correct: true, feedback: 'Correct. This is literally what nn.Linear(768, 512) does on a batch of 32 tokens. You now understand what that PyTorch call is doing.' },
+          { text: '(32, 768, 512) — a 3D tensor', correct: false, feedback: 'Not for standard 2D matmul. The inner dim disappears; only outer dims survive.' }
+        ]
+      },
+      {
+        type: 'exercise',
+        title: 'Homework — close this and rebuild from memory',
+        body: `1. Open a blank Python file. Write matmul() from memory — no peeking.\n2. Implement <strong>linear_layer(X, W, b)</strong> → returns X @ W + b.\n3. Add relu: <code>relu(x) = max(0, x)</code> applied elementwise.\n4. Chain two linear layers with relu between them. That's a 2-layer neural net forward pass.\n5. Time your matmul vs numpy on 200×200 matrices. Record the ratio.`
+      }
+    ]
+  },
+  'derivatives': {
+    tag: 'Stage 1 — Math',
+    title: 'Derivatives & the chain rule',
+    desc: 'The mathematical engine of backpropagation. Without this, you cannot understand why or how a neural network learns.',
+    time: '50 min',
+    sections: [
+      {
+        type: 'concept',
+        title: 'A derivative is a rate of change',
+        body: `For a function f(x), the derivative f'(x) tells you: <strong>"if I nudge x by a tiny amount, how much does f change?"</strong>\n\nFormally: <strong>f'(x) = lim(h→0) [f(x+h) - f(x)] / h</strong>\n\nYou can approximate this numerically in Python with a small h like 1e-5. This numerical approximation is how you'll verify your backprop gradients are correct.`
+      },
+      {
+        type: 'info',
+        body: `<strong>Why this matters for ML:</strong> training a neural network means finding the weights that minimise the loss. To do that, you need to know how each weight affects the loss — that's its gradient (derivative). Then you nudge each weight in the direction that reduces the loss.`
+      },
+      {
+        type: 'concept',
+        title: 'The chain rule — the basis of backprop',
+        body: `If y = f(g(x)), then dy/dx = f'(g(x)) · g'(x)\n\nIn plain English: <strong>to find how x affects y through a chain of functions, multiply the derivatives at each step.</strong>\n\nA neural network is a chain of functions (layers). Backprop applies the chain rule from the output back to every weight. That's the entire algorithm.`
+      },
+      {
+        type: 'code',
+        filename: 'derivatives_numerically.py',
+        code: `<span class="cm"># Verify any derivative numerically</span>
+<span class="kw">def</span> <span class="fn">numerical_gradient</span>(f, x, h=<span class="num">1e-5</span>):
+    <span class="kw">return</span> (f(x + h) - f(x - h)) / (<span class="num">2</span> * h)
+
+<span class="cm"># Test on f(x) = x²  →  f'(x) = 2x</span>
+f = <span class="kw">lambda</span> x: x**<span class="num">2</span>
+<span class="fn">print</span>(<span class="fn">numerical_gradient</span>(f, <span class="num">3.0</span>))  <span class="cm"># ≈ 6.0  ✓</span>
+
+<span class="cm"># Test on f(x) = sin(x)  →  f'(x) = cos(x)</span>
+<span class="kw">import</span> math
+<span class="fn">print</span>(<span class="fn">numerical_gradient</span>(math.sin, <span class="num">0.0</span>))  <span class="cm"># ≈ 1.0  ✓</span>
+
+<span class="cm"># Chain rule: h(x) = sin(x²)  →  h'(x) = cos(x²)·2x</span>
+h = <span class="kw">lambda</span> x: math.sin(x**<span class="num">2</span>)
+x = <span class="num">1.5</span>
+numerical = <span class="fn">numerical_gradient</span>(h, x)
+analytical = math.cos(x**<span class="num">2</span>) * <span class="num">2</span> * x
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Numerical: {numerical:.6f}"</span>)
+<span class="fn">print</span>(<span class="fn">f</span><span class="str">"Analytical: {analytical:.6f}"</span>)  <span class="cm"># Must match</span>`
+      },
+      {
+        type: 'quiz',
+        q: 'In backpropagation, why do we multiply gradients as we move backward through layers?',
+        options: [
+          { text: 'Because multiplication is faster than addition', correct: false, feedback: 'No — this is about mathematical correctness, not performance.' },
+          { text: "Because the chain rule says: to find how an early weight affects the final loss, you multiply the derivative at each step in the chain", correct: true, feedback: "Exactly. Each layer is a function. The composition of functions has a derivative equal to the product of each function's derivative at that point. That's the chain rule — and that's backprop." },
+          { text: 'Because gradients always get larger as you go backward', correct: false, feedback: 'Actually the opposite can happen — vanishing gradients. Products of numbers less than 1 shrink toward zero, which is a real problem in deep networks.' }
+        ]
+      },
+      {
+        type: 'exercise',
+        title: 'Gradient descent on a parabola',
+        body: `Implement gradient descent from scratch:\n1. Define f(x) = x² + 3x + 2\n2. Compute the analytical gradient: f'(x) = 2x + 3\n3. Start at x = 10.0\n4. Loop: x = x - learning_rate * f'(x)\n5. Run 100 steps with lr=0.1. Print x every 10 steps.\n6. Verify with numerical_gradient() — both must agree.\n\nThe minimum is at x = -1.5. Your descent must converge there.`
+      }
+    ]
+  },
+  'attention': {
+    tag: 'Stage 4 — Transformers',
+    title: 'Self-attention from scratch',
+    desc: 'The mechanism that made transformers dominate everything. You will implement it line by line with only NumPy.',
+    time: '90 min',
+    sections: [
+      {
+        type: 'warn',
+        body: `<strong>Prerequisites:</strong> You must have completed Stages 1–3 before this lesson makes sense. If matrix multiplication, dot products, and softmax don't feel instinctive yet — go back. Attention is built entirely on those primitives.`
+      },
+      {
+        type: 'concept',
+        title: 'The core idea — tokens attending to each other',
+        body: `For each token in a sequence, self-attention asks: <strong>"which other tokens should I pay attention to?"</strong>\n\nIt answers this by computing a similarity score between every pair of tokens, then using those scores as weights to mix the token representations.\n\nThe key insight: <strong>the dot product measures similarity</strong>. If two vectors point in the same direction, their dot product is large. Attention uses this to find relevant tokens.`
+      },
+      {
+        type: 'concept',
+        title: 'Q, K, V — queries, keys, values',
+        body: `Every token is projected into three vectors:\n\n<strong>Query (Q):</strong> "what am I looking for?"\n<strong>Key (K):</strong> "what do I contain?"\n<strong>Value (V):</strong> "what do I give you if you attend to me?"\n\nAttention score between token i and token j = dot(Q[i], K[j])\nThe output for token i = weighted sum of all Values, weights from softmax(scores)`
+      },
+      {
+        type: 'code',
+        filename: 'self_attention_from_scratch.py',
+        code: `<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">self_attention</span>(X, Wq, Wk, Wv):
+    <span class="cm">"""
+    X:  (seq_len, d_model)   — input token embeddings
+    Wq: (d_model, d_k)       — query projection
+    Wk: (d_model, d_k)       — key projection
+    Wv: (d_model, d_v)       — value projection
+    """</span>
+    d_k = Wq.shape[<span class="num">1</span>]
+
+    <span class="cm"># Project each token into Q, K, V spaces</span>
+    Q = X @ Wq   <span class="cm"># (seq_len, d_k)</span>
+    K = X @ Wk   <span class="cm"># (seq_len, d_k)</span>
+    V = X @ Wv   <span class="cm"># (seq_len, d_v)</span>
+
+    <span class="cm"># Compute attention scores: how much each token attends to each other</span>
+    scores = Q @ K.T  <span class="cm"># (seq_len, seq_len)</span>
+    scores = scores / np.sqrt(d_k)  <span class="cm"># scale — prevents vanishing gradients</span>
+
+    <span class="cm"># Convert scores to weights (must sum to 1)</span>
+    weights = <span class="fn">softmax</span>(scores)  <span class="cm"># (seq_len, seq_len)</span>
+
+    <span class="cm"># Weighted sum of values</span>
+    output = weights @ V  <span class="cm"># (seq_len, d_v)</span>
+    <span class="kw">return</span> output, weights
+
+<span class="kw">def</span> <span class="fn">softmax</span>(x):
+    <span class="cm"># Numerically stable softmax</span>
+    e = np.exp(x - np.max(x, axis=-<span class="num">1</span>, keepdims=<span class="kw">True</span>))
+    <span class="kw">return</span> e / e.sum(axis=-<span class="num">1</span>, keepdims=<span class="kw">True</span>)
+
+<span class="cm"># Test with random data</span>
+seq_len, d_model, d_k = <span class="num">4</span>, <span class="num">8</span>, <span class="num">4</span>
+X  = np.random.randn(seq_len, d_model)
+Wq = np.random.randn(d_model, d_k) * <span class="num">0.1</span>
+Wk = np.random.randn(d_model, d_k) * <span class="num">0.1</span>
+Wv = np.random.randn(d_model, d_k) * <span class="num">0.1</span>
+
+out, attn_weights = <span class="fn">self_attention</span>(X, Wq, Wk, Wv)
+<span class="fn">print</span>(<span class="str">f"Output shape: {out.shape}"</span>)        <span class="cm"># (4, 4)</span>
+<span class="fn">print</span>(<span class="str">f"Weights row sum: {attn_weights.sum(axis=-1)}"</span>)  <span class="cm"># all 1.0</span>`
+      },
+      {
+        type: 'quiz',
+        q: 'Why do we divide the attention scores by √d_k before softmax?',
+        options: [
+          { text: 'To make the numbers smaller so softmax is faster to compute', correct: false, feedback: 'Performance is not the reason. This is about gradient behaviour.' },
+          { text: 'For aesthetic symmetry in the formula', correct: false, feedback: "No — every operation in the transformer has a specific mathematical justification." },
+          { text: 'Because with large d_k, the dot products grow large in magnitude, pushing softmax into regions with near-zero gradients — the scaling prevents this', correct: true, feedback: "Exactly. Large dot products → extreme softmax outputs → near-zero gradients → the model stops learning. √d_k keeps the variance of the dot products stable regardless of embedding size." }
+        ]
+      },
+      {
+        type: 'exercise',
+        title: 'Add causal masking — GPT-style',
+        body: `Modify self_attention() to add causal masking:\n1. After computing scores, apply a mask so position i can only attend to positions 0..i\n2. Set masked positions to -infinity (np.inf) before softmax — they become ~0 after softmax\n3. Verify: attn_weights[i][j] should be 0 for all j > i\n\nThis is the exact operation that makes GPT autoregressive — each token can only see its past, never its future.`
+      }
+    ]
+  },
+  'rag': {
+    tag: 'Stage 5 — Modern LLMs',
+    title: 'RAG — Retrieval Augmented Generation',
+    desc: 'How to build AI products that know your data. Embeddings + vector search + LLM generation — the architecture behind most production AI features.',
+    time: '60 min',
+    sections: [
+      {
+        type: 'concept',
+        title: 'The problem RAG solves',
+        body: `LLMs have a knowledge cutoff. They don't know your documents, your company's data, or last week's events.\n\nRAG solves this by: <strong>retrieving relevant context at query time and injecting it into the prompt.</strong>\n\nThe LLM doesn't need to memorise your data — it just needs to read the relevant chunks and answer. This is cheaper, more accurate, and more updatable than fine-tuning.`
+      },
+      {
+        type: 'concept',
+        title: 'The three-step architecture',
+        body: `<strong>1. Ingestion:</strong> split your documents into chunks → embed each chunk (turn it into a vector) → store vectors in a database\n\n<strong>2. Retrieval:</strong> embed the user's query → find the top-k most similar chunks using vector similarity (cosine or dot product)\n\n<strong>3. Generation:</strong> inject retrieved chunks into the prompt → LLM reads context and answers`
+      },
+      {
+        type: 'info',
+        body: `<strong>The connection to what you've built:</strong> embeddings are just vectors in a high-dimensional space. Vector similarity is dot products — the same matmul you implemented in Stage 1. The embedding model learned a mapping where semantically similar text produces similar vectors. The math is what you already understand.`
+      },
+      {
+        type: 'code',
+        filename: 'rag_from_scratch.py',
+        code: `<span class="cm"># Minimal RAG system — no framework needed</span>
+<span class="kw">import</span> anthropic
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Step 1: Your "documents" (in real life, load from files/DB)</span>
+docs = [
+    <span class="str">"Matrix multiplication is the core operation in neural networks"</span>,
+    <span class="str">"Gradient descent minimises loss by following the negative gradient"</span>,
+    <span class="str">"Self-attention computes dot products between query and key vectors"</span>,
+    <span class="str">"Backpropagation applies the chain rule to compute gradients"</span>,
+]
+
+<span class="cm"># Step 2: Embed all documents (using a real embedding model)</span>
+<span class="cm"># In production: use OpenAI or sentence-transformers</span>
+<span class="kw">def</span> <span class="fn">embed</span>(texts):
+    <span class="cm"># Placeholder — replace with real embedding API</span>
+    <span class="kw">return</span> np.random.randn(<span class="fn">len</span>(texts), <span class="num">384</span>)
+
+doc_embeddings = <span class="fn">embed</span>(docs)  <span class="cm"># shape: (4, 384)</span>
+
+<span class="cm"># Step 3: Retrieve — find most similar chunks to query</span>
+<span class="kw">def</span> <span class="fn">retrieve</span>(query, top_k=<span class="num">2</span>):
+    q_emb = <span class="fn">embed</span>([query])[<span class="num">0</span>]  <span class="cm"># shape: (384,)</span>
+
+    <span class="cm"># Cosine similarity = dot product of normalised vectors</span>
+    doc_norms = doc_embeddings / np.linalg.norm(
+        doc_embeddings, axis=<span class="num">1</span>, keepdims=<span class="kw">True</span>)
+    q_norm = q_emb / np.linalg.norm(q_emb)
+
+    similarities = doc_norms @ q_norm  <span class="cm"># THIS IS MATMUL</span>
+    top_indices = np.argsort(similarities)[:-top_k-<span class="num">1</span>:-<span class="num">1</span>]
+    <span class="kw">return</span> [docs[i] <span class="kw">for</span> i <span class="kw">in</span> top_indices]
+
+<span class="cm"># Step 4: Generate with context injected</span>
+<span class="kw">def</span> <span class="fn">rag_answer</span>(question):
+    context = <span class="fn">retrieve</span>(question)
+    prompt = <span class="fn">f</span><span class="str">"""Context:
+{chr(10).join(f'- {c}' for c in context)}
+
+Question: {question}
+Answer based only on the context above:"""</span>
+    <span class="cm"># Call your LLM here</span>
+    <span class="kw">return</span> prompt  <span class="cm"># inspect what you'd send to the LLM</span>
+
+<span class="fn">print</span>(<span class="fn">rag_answer</span>(<span class="str">"How does attention work?"</span>))`
+      },
+      {
+        type: 'exercise',
+        title: 'Build a real RAG system',
+        body: `1. Take 10 paragraphs from any ML paper (or these lesson notes)\n2. Use a real embedding model (sentence-transformers: pip install sentence-transformers)\n3. Embed all chunks, store in a Python list\n4. Accept a question from the user\n5. Retrieve top-2 chunks by cosine similarity\n6. Pass them to Claude API as context\n7. Print the grounded answer\n\nThis is a production-grade RAG system. The only difference at scale is using a vector DB (pgvector, Chroma) instead of a list.`
+      }
+    ]
+  }
+};
+
+const ML_PROGRESS_KEY = 'mlLearningProgress_v1';
+const LESSON_ORDER = [
+  'vectors', 'matmul', 'derivatives', 'gradients', 'probability',
+  'numpy-arrays', 'numpy-ops', 'linear-layer', 'activations',
+  'autograd', 'backprop', 'mlp', 'training-loop',
+  'tokenization', 'embeddings', 'attention', 'transformer', 'gpt',
+  'rag', 'finetuning', 'agents'
+];
+
+function getDateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function loadMLProgress() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ML_PROGRESS_KEY) || 'null');
+    if (parsed && Array.isArray(parsed.completed)) {
+      return {
+        completed: parsed.completed.filter(id => LESSON_ORDER.includes(id)),
+        streak: Number.isFinite(parsed.streak) ? parsed.streak : 1,
+        lastCompletedDate: typeof parsed.lastCompletedDate === 'string' ? parsed.lastCompletedDate : '',
+        lastLesson: typeof parsed.lastLesson === 'string' ? parsed.lastLesson : 'matmul'
+      };
+    }
+  } catch (error) {}
+
+  return {
+    completed: ['matmul'],
+    streak: 1,
+    lastCompletedDate: '',
+    lastLesson: 'matmul'
+  };
+}
+
+let mlProgress = loadMLProgress();
+let completed = new Set(mlProgress.completed);
+
+function getMLPayload() {
+  return {
+    completed: [...completed],
+    streak: mlProgress.streak || 1,
+    lastCompletedDate: mlProgress.lastCompletedDate || '',
+    lastLesson: mlProgress.lastLesson || 'matmul'
+  };
+}
+
+function applyMLPayload(payload) {
+  const next = payload && typeof payload === 'object' ? payload : {};
+  mlProgress = {
+    completed: Array.isArray(next.completed) ? next.completed.filter(id => LESSON_ORDER.includes(id)) : ['matmul'],
+    streak: Number.isFinite(next.streak) ? next.streak : 1,
+    lastCompletedDate: typeof next.lastCompletedDate === 'string' ? next.lastCompletedDate : '',
+    lastLesson: typeof next.lastLesson === 'string' ? next.lastLesson : 'matmul'
+  };
+  completed = new Set(mlProgress.completed);
+}
+
+function saveMLProgress() {
+  mlProgress.completed = [...completed];
+  localStorage.setItem(ML_PROGRESS_KEY, JSON.stringify(mlProgress));
+  if (window.ProgressSync) {
+    ProgressSync.saveTrack('ml', getMLPayload()).catch(() => {});
+  }
+}
+
+function updateCompletionStreak() {
+  const today = getDateKey();
+  if (mlProgress.lastCompletedDate === today) return;
+  mlProgress.streak = mlProgress.lastCompletedDate === getDateKey(-1) ? mlProgress.streak + 1 : 1;
+  mlProgress.lastCompletedDate = today;
+}
+
+function updateMLProgressUI() {
+  const pct = Math.round((completed.size / LESSON_ORDER.length) * 100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('streak-count').textContent = mlProgress.streak;
+  refreshLessonNav();
+}
+
+function refreshLessonNav() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const onclick = item.getAttribute('onclick') || '';
+    const match = onclick.match(/showLesson\('([^']+)'\)/);
+    if (!match) return;
+
+    const lessonId = match[1];
+    const isDone = completed.has(lessonId);
+    item.classList.toggle('done', isDone);
+
+    const dot = item.querySelector('.nav-dot');
+    if (!dot) return;
+    dot.style.background = isDone ? 'var(--green)' : '';
+  });
+}
+
+// ─── DEFAULT LESSONS FOR UNLISTED TOPICS ──────────────────────
+function getLesson(id) {
+  if (LESSONS[id]) return LESSONS[id];
+  const titles = {
+    'vectors': ['Vectors & matrices', 'Stage 1 — Math', 'Vectors are arrows in space. Matrices are transformations. This is the language everything else is written in.'],
+    'gradients': ['Gradients & gradient descent', 'Stage 1 — Math', 'The gradient points in the direction of steepest increase. Gradient descent walks downhill to find the minimum loss.'],
+    'probability': ['Probability, softmax & cross-entropy', 'Stage 1 — Math', 'How neural networks express uncertainty, output probabilities, and measure how wrong they are.'],
+    'numpy-arrays': ['NumPy arrays — shape, stride, dtype', 'Stage 2 — NumPy', 'A NumPy array is not a Python list. Understanding its memory layout explains why it is 100x faster.'],
+    'numpy-ops': ['Vectorisation & why loops are slow', 'Stage 2 — NumPy', 'The same operation in Python loops vs NumPy is often 100–1000x slower. Here is why.'],
+    'linear-layer': ['Linear layer from scratch', 'Stage 2 — NumPy', 'nn.Linear is just matmul + bias. Implement it yourself and PyTorch stops being magic.'],
+    'activations': ['Activation functions — relu, sigmoid, tanh', 'Stage 2 — NumPy', 'Why linear networks cannot learn nonlinear patterns, and how activation functions fix this.'],
+    'autograd': ['Autograd — the Value class', 'Stage 3 — Neural Nets', 'Build automatic differentiation from scratch. A Python class that tracks operations and computes gradients. This is what PyTorch does.'],
+    'backprop': ['Backpropagation', 'Stage 3 — Neural Nets', 'The chain rule applied backwards through a neural network. Implement it manually before ever calling .backward().'],
+    'mlp': ['Multi-layer perceptron from scratch', 'Stage 3 — Neural Nets', 'Stack linear layers and activations. Train on XOR. If it converges, your backprop is correct.'],
+    'training-loop': ['The training loop', 'Stage 3 — Neural Nets', 'Forward pass → loss → backward → update. The loop that trains every neural network ever built.'],
+    'tokenization': ['Tokenisation & BPE', 'Stage 4 — Transformers', 'How text becomes numbers. Build a character tokeniser, then byte-pair encoding from scratch.'],
+    'embeddings': ['Embeddings & positional encoding', 'Stage 4 — Transformers', 'A lookup table that maps token IDs to dense vectors. Implement nn.Embedding manually.'],
+    'transformer': ['The full transformer block', 'Stage 4 — Transformers', 'Multi-head attention + residual + layer norm + FFN. Implement every component.'],
+    'gpt': ['Build a character-level GPT', 'Stage 4 — Transformers', 'Stack transformer blocks into a language model. Train on Shakespeare. Watch it generate text.'],
+    'finetuning': ['Fine-tuning & LoRA', 'Stage 5 — Modern LLMs', 'Adapt a pre-trained model to your domain. LoRA approximates weight updates with two small matrices.'],
+    'agents': ['Agents & tool use', 'Stage 5 — Modern LLMs', 'LLMs that can call functions, search the web, and take actions. How agent loops work.'],
+  };
+  const t = titles[id] || ['Coming soon', 'ML from Scratch', 'This lesson is being prepared.'];
+  return {
+    tag: t[1],
+    title: t[0],
+    desc: t[2],
+    time: '45 min',
+    sections: [
+      { type: 'concept', title: 'This lesson is coming soon', body: `<strong>${t[0]}</strong> is part of your roadmap and will be available as you progress through earlier stages.\n\nMeanwhile, you can ask the AI tutor any question about this topic using the Ask AI button above.` },
+      { type: 'info', body: `<strong>Prerequisite check:</strong> Make sure you have completed the previous lessons in order. Each concept here builds directly on what came before.` }
+    ]
+  };
+}
+
+// ─── RENDER LESSON ─────────────────────────────────────────────
+function renderLesson(id) {
+  const lesson = getLesson(id);
+  let html = `
+    <div class="lesson-header">
+      <div class="lesson-tag">${lesson.tag}</div>
+      <div class="lesson-title">${lesson.title}</div>
+      <div class="lesson-desc">${lesson.desc}</div>
+      <div class="lesson-meta">
+        <span>⏱ ${lesson.time}</span>
+        <span>· close and rebuild from memory after</span>
+      </div>
+    </div>
+  `;
+
+  lesson.sections.forEach((s, si) => {
+    if (s.type === 'concept') {
+      html += `<div class="block block-concept">
+        <h3>${s.title}</h3>
+        <p>${s.body.replace(/\n/g,'<br>')}</p>
+      </div>`;
+    } else if (s.type === 'info') {
+      html += `<div class="block block-info"><p>${s.body}</p></div>`;
+    } else if (s.type === 'warn') {
+      html += `<div class="block block-warn"><p>${s.body}</p></div>`;
+    } else if (s.type === 'success') {
+      html += `<div class="block block-success"><p>${s.body}</p></div>`;
+    } else if (s.type === 'code') {
+      html += `<div class="code-block">
+        <div class="code-header">
+          <div class="code-dots">
+            <div class="code-dot dot-red"></div>
+            <div class="code-dot dot-yellow"></div>
+            <div class="code-dot dot-green"></div>
+          </div>
+          <div class="code-filename">${s.filename}</div>
+          <button class="code-copy" onclick="copyCode(this, ${si})">copy</button>
+        </div>
+        <pre class="code-body">${s.code}</pre>
+      </div>`;
+    } else if (s.type === 'quiz') {
+      html += `<div class="quiz-block">
+        <div class="quiz-label">✦ comprehension check</div>
+        <div class="quiz-q">${s.q}</div>
+        <div class="quiz-options">
+          ${s.options.map((o,oi) => `
+            <button class="quiz-opt" onclick="answerQ(this,'${o.correct}','${o.feedback.replace(/'/g,"&#39;")}')">
+              ${o.text}
+            </button>`).join('')}
+        </div>
+        <div class="quiz-feedback" id="qfb-${si}"></div>
+      </div>`;
+    } else if (s.type === 'exercise') {
+      html += `<div class="exercise-block">
+        <div class="exercise-label">▶ exercise — do this before moving on</div>
+        <h3>${s.title}</h3>
+        <p>${s.body.replace(/\n/g,'<br>').replace(/<code>/g,'<span class="inline-code">').replace(/<\/code>/g,'</span>')}</p>
+      </div>`;
+    }
+  });
+
+  // Ask AI section
+  html += `<div class="ask-ai-section">
+    <div class="ask-ai-label"><span>✦</span> Ask AI about this lesson</div>
+    <div class="quick-questions">
+      <div class="quick-q" onclick="setQLesson('Explain ${lesson.title} like I am building it from scratch')">Explain from scratch</div>
+      <div class="quick-q" onclick="setQLesson('What is the most common mistake when learning ${lesson.title}?')">Common mistakes</div>
+      <div class="quick-q" onclick="setQLesson('How does ${lesson.title} connect to transformers and attention?')">Connection to LLMs</div>
+      <div class="quick-q" onclick="setQLesson('Give me a harder exercise to test my understanding of ${lesson.title}')">Harder exercise</div>
+    </div>
+    <div class="ask-ai-input-wrap">
+      <input class="ask-ai-input lesson-ai-input" type="text" placeholder="Ask anything about this lesson..." onkeydown="if(event.key==='Enter')askAILesson(this)"/>
+      <button class="btn btn-primary" onclick="askAILesson(this.previousElementSibling)">Ask</button>
+    </div>
+    <div class="ask-ai-response lesson-ai-response"></div>
+  </div>`;
+
+  html += `<div class="lesson-nav">
+    <button class="btn" onclick="showScreen('home')">← All lessons</button>
+    <button class="btn btn-primary" onclick="markDone('${id}')">${completed.has(id) ? 'Completed ✓' : 'Mark complete ✓'}</button>
+  </div>`;
+
+  return html;
+}
+
+// ─── NAVIGATION ────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const bc = { home: 'overview', ask: 'ai tutor', lesson: 'lesson' };
+  document.getElementById('breadcrumb').innerHTML =
+    `ml_from_scratch / <span>${bc[name] || name}</span>`;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (name === 'home') document.querySelector('.nav-item').classList.add('active');
+}
+
+function showLesson(id) {
+  document.getElementById('lesson-content').innerHTML = renderLesson(id);
+  showScreen('lesson');
+  currentLesson = id;
+  const bc = getLesson(id);
+  document.getElementById('breadcrumb').innerHTML =
+    `ml_from_scratch / ${bc.tag} / <span>${bc.title}</span>`;
+}
+
+let currentLesson = '';
+
+// ─── QUIZ ───────────────────────────────────────────────────────
+function answerQ(btn, correct, feedback) {
+  const opts = btn.closest('.quiz-options').querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.classList.remove('correct','wrong'); o.disabled = true; });
+  btn.classList.add(correct === 'true' ? 'correct' : 'wrong');
+  const fb = btn.closest('.quiz-block').querySelector('.quiz-feedback');
+  fb.textContent = feedback;
+  fb.className = 'quiz-feedback show ' + (correct === 'true' ? 'ok' : 'bad');
+}
+
+// ─── CODE COPY ─────────────────────────────────────────────────
+function copyCode(btn, idx) {
+  const pre = btn.closest('.code-block').querySelector('.code-body');
+  const text = pre.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+
+// ─── MARK DONE ─────────────────────────────────────────────────
+function markDone(id) {
+  const wasDone = completed.has(id);
+  completed.add(id);
+  mlProgress.lastLesson = id;
+  if (!wasDone) updateCompletionStreak();
+  saveMLProgress();
+  updateMLProgressUI();
+  showScreen('home');
+}
+
+window.addEventListener('storage', event => {
+  if (event.key !== ML_PROGRESS_KEY) return;
+  mlProgress = loadMLProgress();
+  completed = new Set(mlProgress.completed);
+  updateMLProgressUI();
+  if (currentLesson) {
+    document.getElementById('lesson-content').innerHTML = renderLesson(currentLesson);
+  }
+});
+
+async function initMLPage() {
+  if (window.ProgressSync) {
+    applyMLPayload(await ProgressSync.loadTrack('ml', getMLPayload()));
+    localStorage.setItem(ML_PROGRESS_KEY, JSON.stringify(getMLPayload()));
+  }
+
+  updateMLProgressUI();
+}
+
+initMLPage();
+
+// ─── ASK AI ────────────────────────────────────────────────────
+function setQ(q) {
+  document.getElementById('ai-input').value = q;
+  showScreen('ask');
+}
+
+function setQLesson(q) {
+  const input = document.querySelector('.lesson-ai-input');
+  if (input) { input.value = q; askAILesson(input); }
+}
+
+const SYSTEM = `You are an expert ML/AI tutor for Rohan, a Senior Software Engineer from Sri Lanka.
+His background: working SSE, uses Delphi at work, learns React+Python personally, 30-45 min/day.
+His goal: understand ML/AI from the mathematical ground up — linear algebra → calculus → backprop → transformers — AND build real products.
+He has completed: matrix multiplication from scratch.
+He is currently working on: math foundations (Stage 1).
+His roadmap: Stage 1 Math → Stage 2 NumPy → Stage 3 Neural Nets → Stage 4 Transformers → Stage 5 Modern LLMs.
+
+Teaching style:
+- Always explain WHY before HOW
+- Use concrete Python code examples when relevant
+- Connect everything back to neural networks and transformers
+- Be direct and honest — don't flatter, don't pad
+- When showing math, connect it to code immediately
+- Reference what he has already built (matmul, linear_layer)
+- Keep responses focused and under 300 words unless a deep explanation is needed`;
+
+async function askAI() {
+  const input = document.getElementById('ai-input');
+  const resp = document.getElementById('ai-response');
+  const q = input.value.trim();
+  if (!q) return;
+  resp.className = 'ask-ai-response loading show';
+  resp.innerHTML = '<div class="spinner"></div><span>Thinking...</span>';
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await r.json();
+    const text = data.content?.filter(c => c.type === 'text').map(c => c.text).join('') || 'No response.';
+    resp.className = 'ask-ai-response show';
+    resp.textContent = text;
+  } catch(e) {
+    resp.className = 'ask-ai-response show';
+    resp.textContent = 'Error connecting. Check your network.';
+  }
+}
+
+async function askAILesson(inputEl) {
+  const q = inputEl.value.trim();
+  if (!q) return;
+  const respEl = inputEl.closest('.ask-ai-section').querySelector('.lesson-ai-response');
+  respEl.className = 'ask-ai-response loading show';
+  respEl.innerHTML = '<div class="spinner"></div><span>Thinking...</span>';
+  const lesson = getLesson(currentLesson);
+  const contextQ = `[Currently studying: ${lesson.title}]\n\n${q}`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: contextQ }]
+      })
+    });
+    const data = await r.json();
+    const text = data.content?.filter(c => c.type === 'text').map(c => c.text).join('') || 'No response.';
+    respEl.className = 'ask-ai-response show';
+    respEl.textContent = text;
+  } catch(e) {
+    respEl.className = 'ask-ai-response show';
+    respEl.textContent = 'Error connecting.';
+  }
+}
+</script>
+</body>
+</html>
